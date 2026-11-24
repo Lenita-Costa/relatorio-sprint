@@ -98,6 +98,56 @@ body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16
 .rs-next li{font-size:14.4px;line-height:1.7;color:#C0C8D4;margin-bottom:3px;}
 .rs-next b{color:var(--text);}
 .rs-foot{font-size:13.2px;color:var(--muted);margin-top:16px;font-style:italic;}
+
+/* Resumo — o painel abre no essencial e guarda o texto longo atras do "ver o
+   detalhe". Nada foi removido: o que estava na tela continua no HTML, so deixou
+   de competir por atencao com o que precisa ser lido primeiro. */
+.rs-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.rs-count{font-size:12.6px;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;}
+.rs-more{background:none;border:none;color:var(--cyan);font-family:var(--font);font-size:12.6px;
+  cursor:pointer;padding:0;margin-top:9px;display:inline-flex;align-items:center;gap:5px;opacity:.8;}
+.rs-more:hover{opacity:1;text-decoration:underline;}
+.rs-more .rs-car{font-size:11px;line-height:1;transition:transform .15s;}
+.rs-more[aria-expanded="true"] .rs-car{transform:rotate(180deg);}
+.rs-full{display:none;}
+.rs-full.open{display:block;margin-top:10px;padding-top:11px;border-top:1px dashed var(--bord);}
+/* radar enxuto */
+.rs-risk .rs-imp{font-size:14.4px;line-height:1.55;color:#C0C8D4;margin:0;}
+.rs-risk .rs-act{font-size:13.8px;line-height:1.55;color:#AEB8CC;margin:6px 0 0;}
+.rs-risk .rs-act b{color:var(--yellow);font-weight:600;}
+/* lista de frentes recolhiveis */
+.rs-list{border:1px solid var(--bord);border-radius:8px;overflow:hidden;background:var(--bg2);}
+.rs-item+.rs-item{border-top:1px solid var(--bord);}
+.rs-hd{width:100%;background:none;border:none;text-align:left;cursor:pointer;color:inherit;
+  font-family:var(--font);padding:12px 16px;display:grid;gap:3px 14px;align-items:baseline;
+  grid-template-columns:minmax(190px,auto) auto 1fr 16px;transition:background .12s;}
+.rs-hd:hover{background:var(--bg3);}
+.rs-item.open .rs-hd{background:var(--bg3);}
+.rs-hd-t{font-size:15px;font-weight:700;color:var(--text);}
+.rs-hd-r{font-size:13.8px;line-height:1.5;color:#9AA4B5;}
+.rs-hd-car{font-size:10px;color:var(--muted);justify-self:end;transition:transform .15s;}
+.rs-item.open .rs-hd-car{transform:rotate(180deg);color:var(--cyan);}
+.rs-chip{font-size:11.4px;font-weight:600;letter-spacing:.3px;padding:2px 9px;border-radius:20px;
+  white-space:nowrap;border:1px solid;justify-self:start;}
+.rs-chip.ok{color:var(--green);border-color:rgba(46,160,67,.45);background:rgba(46,160,67,.1);}
+.rs-chip.warn{color:var(--yellow);border-color:rgba(210,153,34,.45);background:rgba(210,153,34,.1);}
+.rs-body{display:none;}
+.rs-item.open .rs-body{display:block;padding:0 16px 14px;}
+.rs-item.open .rs-body p{font-size:13.8px;line-height:1.6;color:#AEB8CC;margin:0;
+  padding-top:11px;border-top:1px dashed var(--bord);}
+/* o que entra na proxima sprint */
+.rs-next-list{margin:0;padding-left:18px;}
+.rs-next-list .rs-det{display:none;}
+.rs-next-list.open .rs-det{display:inline;}
+.rs-next-list.open li{margin-bottom:7px;}
+/* rodape de leitura */
+.rs-foot-box{margin-top:18px;}
+.rs-foot-box .rs-foot{margin-top:9px;}
+@media(max-width:820px){
+  .rs-hd{grid-template-columns:1fr 16px;}
+  .rs-hd-car{grid-row:1;grid-column:2;}
+  .rs-chip{grid-column:1;}
+}
 @media(max-width:700px){.rs-lead p{font-size:16.8px;}}
 .dp-nota{background:var(--bg2);border-left:3px solid var(--cyan);border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:13.2px;line-height:1.55;color:#C0C8D4;}
 .dp-sec{margin-bottom:12px;}
@@ -572,18 +622,26 @@ const RESUMO={
   "destaques": [
     {
       "t": "Integração com a base de Brasília (Conecta)",
+      "s": "Aguarda contrato", "sc": "warn",
+      "r": "Falta a rota de atualização; o desenvolvimento só começa após a assinatura da ASBAC.",
       "d": "Parcialmente pronta: falta a rota de atualização, que mantém a base em dia quando um cadastro muda na origem. A WBC enviou a proposta à ASBAC Brasília em 16/11; o desenvolvimento só começa após a assinatura do contrato, e a regional ainda não deu retorno. Preciso da intercessão do Thiago junto à regional (conversa em 24/11)."
     },
     {
       "t": "Conecta nas regionais",
+      "s": "3 de 6 com acesso", "sc": "warn",
+      "r": "Regionais treinadas e canal de suporte no ar; falta a adesão das outras três.",
       "d": "Treinamos as regionais e liberamos o acesso aos pontos focais; das seis, três entraram (São Paulo, Salvador e Porto Alegre). Criamos o Conecta Tira Dúvidas (portal Conecta Suporte). Na S24, a coordenação retoma o contato com todas e libera o acesso dos diretores executivos, que depende do aval do Thiago."
     },
     {
       "t": "QSentinel (piloto)",
+      "s": "No prazo do nosso lado", "sc": "ok",
+      "r": "Base reduzida a ~130 campos e os pontos de acesso entregues; 1ª versão prometida para 3/12.",
       "d": "Fechamos como a informação sai da Fenasbac e chega à ferramenta: o Alan reduziu a base de 650 para cerca de 130 campos úteis e criou quatro pontos de acesso, entregues ao Vando. A QSentinel testa com dados simulados e se comprometeu com a 1ª versão até 3/12; em 19/11 ainda não entregou os dados simulados nem o roadmap. Próxima reunião em 26/11. Do nosso lado, no prazo; a bola está com a QSentinel."
     },
     {
       "t": "Modernização da base de dados e da rede",
+      "s": "Migração feita", "sc": "ok",
+      "r": "Banco em servidor mais estável, sem perda de dados; firewall e VPN em equipamento novo.",
       "d": "Migramos o banco do sistema interno de associados para um servidor mais estável e de melhor custo, sem perda de dados na troca. O firewall e a rede privada (VPN) foram reconfigurados em equipamento novo."
     }
   ],
@@ -591,17 +649,21 @@ const RESUMO={
     {
       "t": "Contrato da rota de atualização com a ASBAC Brasília",
       "i": "A proposta foi enviada em 16/11, sem retorno da regional; sem a assinatura o desenvolvimento não começa, e até lá Brasília segue pela planilha.",
-      "a": "Em 24/11, mensagem à Isadora (WBC) e conversa com o Thiago para a intercessão junto à regional."
+      "is": "Proposta enviada em 16/11, sem retorno; sem a assinatura o desenvolvimento não começa.",
+      "a": "Em 24/11, mensagem à Isadora (WBC) e conversa com o Thiago para a intercessão junto à regional.",
+      "as": "Intercessão do Thiago junto à regional, em 24/11."
     },
     {
       "t": "Adesão baixa ao Conecta (3 das 6 com acesso; 3 das 9 da rede sem treinamento)",
       "i": "Ferramenta pronta, uso baixo: barreira cultural, não técnica.",
-      "a": "Retomar o contato, reforçar o Conecta Tira Dúvidas e alinhar com o Thiago as regionais sem treinamento."
+      "a": "Retomar o contato, reforçar o Conecta Tira Dúvidas e alinhar com o Thiago as regionais sem treinamento.",
+      "as": "Retomar o contato e alinhar com o Thiago as regionais sem treinamento."
     },
     {
       "t": "Divisão dos projetos entre Rodrigoh e Thiago na transição de diretoria",
       "i": "Todos os projetos seguem com patrocinador; falta definir a divisão entre os dois diretores.",
-      "a": "Conversa com o Thiago na sexta (27/11); relatório de transição e matriz de projetos para decidir com o Rodrigoh até 04/12."
+      "a": "Conversa com o Thiago na sexta (27/11); relatório de transição e matriz de projetos para decidir com o Rodrigoh até 04/12.",
+      "as": "Conversa com o Thiago em 27/11; decisão com o Rodrigoh até 04/12."
     }
   ],
   "proxima": [
@@ -1392,32 +1454,105 @@ function buildResumo(){
     ks.querySelectorAll('.kclick').forEach(el=>el.onclick=()=>kpis[el.dataset.i].go());
   }
 
+  // Divulgacao progressiva: a tela abre no essencial e o texto completo fica a
+  // um clique. "primeiraFrase" e a rede de seguranca — se a S24 vier sem os
+  // campos curtos (is/as/r), o resumo sai da primeira frase do texto longo em
+  // vez de a secao voltar a ser um paragrafo inteiro.
+  const primeiraFrase=t=>{
+    const m=String(t).match(/^[\s\S]*?[.!?](?=\s|$)/);
+    let f=(m?m[0]:String(t)).trim();
+    if(f.length>150) f=f.slice(0,147).replace(/\s+\S*$/,'')+'…';
+    return f;
+  };
+  const curto=(x,campo,longo)=>x[campo]?x[campo]:primeiraFrase(longo);
+  const temMais=(c,l)=>c.replace(/…$/,'').trim()!==String(l).trim();
+
   host.innerHTML=
     '<div class="rs-lead"><p>'+RESUMO.frase+'</p><div class="rs-sub">'
       +'<div><b style="color:#2EA043">O que mais avançou</b>'+RESUMO.avancou+'</div>'
       +'<div><b style="color:var(--yellow)">Ponto de atenção</b>'+RESUMO.atencao+'</div>'
     +'</div></div>'
 
-    +'<div class="rs-sec" id="rs-radar"><div class="rs-h">Precisa do seu radar</div>'
-      +RESUMO.radar.map(x=>'<div class="rs-risk"><h5>'+x.t+'</h5><div class="rs-row">'
-        +'<div><b>Impacto</b>'+x.i+'</div><div><b>Decisão / ação</b>'+x.a+'</div></div></div>').join('')
+    // Radar continua aberto: e a secao que existe para ser lida primeiro.
+    // So o texto integral de impacto e acao e que recolheu.
+    +'<div class="rs-sec" id="rs-radar"><div class="rs-h">Precisa do seu radar'
+      +'<span class="rs-count">'+RESUMO.radar.length+' frentes</span></div>'
+      +RESUMO.radar.map((x,n)=>{
+        const ic=curto(x,'is',x.i), ac=curto(x,'as',x.a);
+        const mais=temMais(ic,x.i)||temMais(ac,x.a);
+        return '<div class="rs-risk"><h5>'+x.t+'</h5>'
+          +'<p class="rs-imp">'+ic+'</p>'
+          +'<p class="rs-act"><b>Ação →</b> '+ac+'</p>'
+          // So entra no detalhe a coluna que de fato tem mais texto que a linha
+          // curta — repetir a frase identica em cima e embaixo era ruido.
+          +(mais
+            ? '<button class="rs-more" type="button" aria-expanded="false" data-full="rsr-'+n+'">'
+                +'ver o detalhe<span class="rs-car">▼</span></button>'
+              +'<div class="rs-full" id="rsr-'+n+'"><div class="rs-row">'
+                +(temMais(ic,x.i)?'<div><b>Impacto</b>'+x.i+'</div>':'')
+                +(temMais(ac,x.a)?'<div><b>Decisão / ação</b>'+x.a+'</div>':'')
+              +'</div></div>'
+            : '')
+        +'</div>';
+      }).join('')
     +'</div>'
 
-    +'<div class="rs-sec"><div class="rs-h">O que andou nesta sprint</div><div class="rs-grid">'
-      +RESUMO.destaques.map(x=>'<div class="rs-card"><h5>'+x.t+'</h5><p>'+x.d+'</p></div>').join('')
-    +'</div></div>'
+    // As quatro frentes viram uma lista de uma linha cada; o paragrafo inteiro
+    // abre no clique. Era aqui que estava o grosso do texto da tela.
+    +'<div class="rs-sec"><div class="rs-h">O que andou nesta sprint'
+      +'<span class="rs-count">'+RESUMO.destaques.length+' frentes · clique para abrir</span></div>'
+      +'<div class="rs-list">'
+      +RESUMO.destaques.map((x,n)=>'<div class="rs-item" data-item="'+n+'">'
+        +'<button class="rs-hd" type="button" aria-expanded="false">'
+          +'<span class="rs-hd-t">'+x.t+'</span>'
+          +(x.s?'<span class="rs-chip '+(x.sc||'')+'">'+x.s+'</span>':'<span></span>')
+          +'<span class="rs-hd-r">'+curto(x,'r',x.d)+'</span>'
+          +'<span class="rs-hd-car">▼</span>'
+        +'</button>'
+        +'<div class="rs-body"><p>'+x.d+'</p></div>'
+      +'</div>').join('')
+      +'</div></div>'
 
-    +'<div class="rs-sec"><div class="rs-h">O que entra na '+SPRINT_NOVA.id+' · '+SPRINT_NOVA.periodo+'</div>'
-      +'<div class="rs-next"><ul style="margin:0;padding-left:18px;">'
-      +RESUMO.proxima.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>'
+    // Os oito itens da S24 ficam so com o nome; a explicacao de cada um abre
+    // junto, num toggle unico.
+    +'<div class="rs-sec"><div class="rs-h">O que entra na '+SPRINT_NOVA.id+' · '+SPRINT_NOVA.periodo
+      +'<span class="rs-count">'+RESUMO.proxima.length+' frentes</span></div>'
+      +'<div class="rs-next"><ul class="rs-next-list" id="rs-next-list">'
+      +RESUMO.proxima.map(x=>{
+        const m=String(x).match(/^(\s*<b>[\s\S]*?<\/b>)\s*(—[\s\S]*)$/);
+        return m?'<li>'+m[1]+'<span class="rs-det"> '+m[2]+'</span></li>':'<li>'+x+'</li>';
+      }).join('')
+      +'</ul>'
+      +'<button class="rs-more" type="button" aria-expanded="false" data-list="rs-next-list">'
+        +'ver o que cada frente envolve<span class="rs-car">▼</span></button>'
+      +'</div></div>'
 
     +'<div class="rs-sec"><div class="rs-h">Service Desk</div><div class="rs-card"><p>'+RESUMO.sdesk
-      +' Na S21 foram <b style="color:var(--text)">'+SDESK_ISSUES.length+' chamados</b>, com '
+      +' Na '+SPRINT_ATUAL.id+' foram <b style="color:var(--text)">'+SDESK_ISSUES.length+' chamados</b>, com '
       +(r?r.pct+'% das resoluções dentro do SLA':'—')+' e 100% das primeiras respostas.</p></div></div>'
 
-    +'<div class="rs-foot">Esta aba é o resumo. As abas ao lado abrem o detalhe: entregas por frente, evolução entre sprints, '
-      +'distribuição por pessoa, cronograma e os chamados um a um. Entregas contadas na base A — '
-      +'escopo do objeto Sprint; as demais contagens estão no quadro “De onde vem cada número”, na aba Projetos.</div>';
+    +'<div class="rs-foot-box">'
+      +'<button class="rs-more" type="button" aria-expanded="false" data-full="rs-foot-full">'
+        +'Como ler este painel<span class="rs-car">▼</span></button>'
+      +'<div class="rs-full" id="rs-foot-full"><div class="rs-foot">'
+        +'Esta aba é o resumo. As abas ao lado abrem o detalhe: entregas por frente, evolução entre sprints, '
+        +'distribuição por pessoa, cronograma e os chamados um a um. Entregas contadas na base A — '
+        +'escopo do objeto Sprint; as demais contagens estão no quadro “De onde vem cada número”, na aba Projetos.'
+      +'</div></div>'
+    +'</div>';
+
+  // Os toggles. Um so handler para os tres formatos de recolhimento da aba.
+  host.querySelectorAll('.rs-more').forEach(b=>b.onclick=()=>{
+    const alvo=document.getElementById(b.dataset.full||b.dataset.list);
+    if(!alvo)return;
+    const aberto=alvo.classList.toggle('open');
+    b.setAttribute('aria-expanded',aberto);
+    if(b.dataset.list) b.firstChild.nodeValue=aberto?'esconder o detalhe':'ver o que cada frente envolve';
+  });
+  host.querySelectorAll('.rs-item .rs-hd').forEach(b=>b.onclick=()=>{
+    const it=b.parentNode, aberto=it.classList.toggle('open');
+    b.setAttribute('aria-expanded',aberto);
+  });
 }
 
 // Render do quadro de bases. Tudo sai de BASES — numero digitado no HTML foi o
