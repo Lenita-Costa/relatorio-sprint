@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Sprint S24 — Fenasbac TI</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0D1117;--bg2:#161B22;--bg3:#21262D;--bord:#30363D;
+  --text:#E6EDF3;--muted:#8B949E;
+  --blue:#0225EB;--cyan:#02FFFF;--dark:#002060;
+  --green:#2EA043;--yellow:#D29922;--red:#F85149;--purple:#8957E5;
+  --gray:#484F58;--font:'Exo 2',sans-serif;--mono:'IBM Plex Mono',monospace;
+  --day:22px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{background:#080B0F;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:16.8px;overflow-x:hidden;max-width:1400px;margin:0 auto;box-shadow:0 0 0 1px var(--bord),0 0 40px rgba(0,0,0,.4);min-height:100vh;}
+.hdr{background:var(--bg);padding:20px 24px 15px;display:flex;align-items:flex-end;justify-content:space-between;border-bottom:2px solid var(--blue);gap:16px;flex-wrap:wrap;}
+.hdr-brand{font-size:11px;color:var(--cyan);font-weight:700;letter-spacing:2px;text-transform:uppercase;}
+.hdr-title{font-size:24px;font-weight:700;color:var(--text);margin-top:5px;letter-spacing:-.3px;}
+.hdr-sub{font-size:13.2px;color:var(--muted);margin-top:4px;}
+.hdr-badge{background:var(--bg2);border:1px solid var(--bord);border-radius:20px;padding:4px 12px;font-size:12.6px;color:var(--muted);}
+.tabs{display:flex;background:var(--bg2);border-bottom:1px solid var(--bord);padding:0 24px;}
+.tab{padding:10px 18px;cursor:pointer;color:var(--muted);font-size:16.8px;font-weight:500;border-bottom:3px solid transparent;transition:all .15s;white-space:nowrap;}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue);}
+.tab:hover:not(.active){color:var(--text);}
+.panel{display:none;}.panel.active{display:block;}
+.kpi-strip{display:flex;gap:10px;padding:16px 24px;flex-wrap:wrap;}
+.kpi{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:12px 18px;flex:1;min-width:100px;}
+.kpi-val{font-size:32.4px;font-weight:700;color:var(--cyan);font-family:var(--mono);}
+.kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px;}
+.kpi.ok .kpi-val{color:var(--green);}.kpi.warn .kpi-val{color:var(--yellow);}.kpi.danger .kpi-val{color:var(--red);}
+
+/* PROJETOS */
+.proj-view{padding:0 24px 24px;}
+.cat-group{margin-bottom:24px;}
+.cat-title{font-size:14.4px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.cat-count{background:var(--bg3);border-radius:10px;padding:1px 7px;font-size:13.2px;font-weight:600;color:var(--text);}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;}
+.proj-card{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:12px;cursor:pointer;transition:border-color .15s,background .15s;position:relative;overflow:hidden;}
+.proj-card:hover{border-color:var(--blue);background:#1a2030;}
+.pchip{padding:2px 7px;border-radius:10px;font-size:13.2px;font-weight:600;cursor:pointer;border:1px solid transparent;transition:border-color .12s,filter .12s;}
+.pchip:hover{border-color:currentColor;filter:brightness(1.25);}
+.kpi.kclick{cursor:pointer;transition:border-color .15s,background .15s;}
+.kpi.kclick:hover{border-color:var(--cyan);background:#1a2030;}
+.kpi-hint{font-size:11.5px;color:var(--muted);margin-top:4px;opacity:.75;}
+.kpi.kclick:hover .kpi-hint{color:var(--cyan);opacity:1;}
+.dp-filt{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;}
+.dp-fbtn{background:#21262D;border:1px solid #30363D;color:#8B949E;border-radius:13px;padding:3px 11px;font-size:12.6px;cursor:pointer;font-family:inherit;}
+.dp-fbtn:hover{color:#E6EDF3;border-color:#484F58;}
+.dp-fbtn.on{background:rgba(2,255,255,.12);border-color:var(--cyan);color:var(--cyan);font-weight:600;}
+.proj-key{font-size:13.2px;font-weight:700;letter-spacing:.5px;}
+.proj-name{font-size:14.4px;color:var(--muted);margin-top:1px;margin-bottom:8px;}
+.no-issues{font-size:13.2px;color:var(--gray);font-style:italic;}
+
+/* SDESK */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 24px 24px;}
+.dp-issue{display:flex;align-items:flex-start;gap:7px;padding:5px 6px;border-radius:4px;margin-bottom:2px;}
+.dp-issue:hover{background:var(--bg3);}
+.dp-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px;}
+.dp-key{font-family:var(--mono);font-size:12px;color:var(--muted);flex-shrink:0;width:89px;}
+.dp-sum{font-size:13.2px;line-height:1.4;flex:1;}
+.dp-owner{font-size:12px;color:var(--muted);flex-shrink:0;margin-top:1px;}
+.sla-badge{font-size:10.8px;font-weight:700;padding:1px 5px;border-radius:8px;margin-left:4px;}
+
+/* DETAIL PANEL */
+.detail-panel{position:fixed;right:-400px;top:0;bottom:0;width:380px;background:#161B22;border-left:1px solid #30363D;z-index:100;transition:right .25s ease;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(0,0,0,.6);}
+.detail-panel.open{right:0;}
+.dp-hdr{padding:14px 16px 12px;border-bottom:1px solid #30363D;display:flex;align-items:center;justify-content:space-between;}
+.dp-proj{font-size:14.4px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.dp-sub{font-size:13.2px;color:#8B949E;margin-top:2px;}
+.dp-close{background:none;border:none;color:#8B949E;cursor:pointer;font-size:22.8px;padding:2px 6px;}
+.dp-close:hover{color:#E6EDF3;}
+.dp-body{flex:1;overflow-y:auto;padding:14px;}
+.dp-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;}
+.dp-kpi{background:#21262D;border-radius:6px;padding:8px 10px;}
+.dp-kpi-val{font-size:25.2px;font-weight:700;font-family:var(--mono);}
+.dp-kpi-label{font-size:12px;color:#8B949E;text-transform:uppercase;letter-spacing:.4px;margin-top:1px;}
+.rs-sec{margin-top:18px;}
+.rs-welcome{background:linear-gradient(135deg,rgba(2,37,235,.13),rgba(2,255,255,.04));border:1px solid rgba(2,255,255,.26);border-radius:10px;padding:18px 22px;margin-bottom:16px;}
+.rs-welcome h4{font-size:17.4px;font-weight:700;color:var(--cyan);margin:0 0 9px;}
+.rs-welcome p{font-size:14.4px;line-height:1.65;color:#C0C8D4;margin:0 0 9px;}
+.rs-welcome p:last-child{margin-bottom:0;}
+.rs-welcome b{color:var(--text);}
+.rs-h{font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;}
+.rs-lead{background:var(--bg2);border:1px solid var(--bord);border-left:3px solid var(--cyan);border-radius:8px;padding:18px 20px;}
+.rs-lead p{font-size:19.2px;line-height:1.55;color:var(--text);margin:0;font-weight:600;}
+.rs-sub{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;}
+.rs-sub div{flex:1;min-width:260px;font-size:14.4px;line-height:1.55;color:#C0C8D4;}
+.rs-sub b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+.rs-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;}
+.rs-card{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:14px 16px;}
+.rs-card h5{margin:0 0 6px;font-size:15.6px;color:var(--text);font-weight:700;}
+.rs-card p{margin:0;font-size:13.8px;line-height:1.55;color:#AEB8CC;}
+.rs-risk{background:var(--bg2);border:1px solid var(--bord);border-left:3px solid var(--yellow);border-radius:8px;padding:14px 16px;margin-bottom:10px;}
+.rs-risk h5{margin:0 0 8px;font-size:15.6px;color:var(--yellow);font-weight:700;}
+.rs-risk .rs-row{display:flex;gap:14px;flex-wrap:wrap;}
+.rs-risk .rs-row div{flex:1;min-width:240px;font-size:13.8px;line-height:1.55;color:#AEB8CC;}
+.rs-risk .rs-row b{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:3px;}
+.rs-next{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:14px 18px;}
+.rs-next li{font-size:14.4px;line-height:1.7;color:#C0C8D4;margin-bottom:3px;}
+.rs-next b{color:var(--text);}
+.rs-foot{font-size:13.2px;color:var(--muted);margin-top:16px;font-style:italic;}
+.rs-fold{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:0;margin-top:10px;}
+.rs-fold>summary{cursor:pointer;list-style:none;padding:13px 18px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.rs-fold>summary::-webkit-details-marker{display:none;}
+.rs-fold>summary:hover{background:var(--bg3);border-radius:8px;}
+.rs-fold-t{font-size:13.2px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;}
+.rs-fold-s{font-size:13.8px;color:var(--muted);flex:1;min-width:200px;}
+.rs-fold-c{padding:0 18px 16px;}
+.rs-fold[open]>summary{border-bottom:1px solid var(--bord);border-radius:8px 8px 0 0;}
+@media(max-width:700px){.rs-lead p{font-size:16.8px;}}
+.dp-nota{background:var(--bg2);border-left:3px solid var(--cyan);border-radius:6px;padding:10px 12px;margin-bottom:14px;font-size:13.2px;line-height:1.55;color:#C0C8D4;}
+.dp-sec{margin-bottom:12px;}
+.dp-sec-title{font-size:12px;font-weight:600;color:#8B949E;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #30363D;}
+
+/* TEAM */
+.team-view{padding:0 24px 24px;}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;}
+.member-card{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;overflow:hidden;}
+.member-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bord);}
+.member-av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15.6px;font-weight:700;flex-shrink:0;}
+.member-name{font-size:16.8px;font-weight:600;}
+.member-role{font-size:13.2px;color:var(--muted);}
+.member-stats{display:flex;gap:0;border-bottom:1px solid var(--bord);}
+.mstat{flex:1;padding:8px;text-align:center;border-right:1px solid var(--bord);}
+.mstat:last-child{border-right:none;}
+.mstat-val{font-size:20.4px;font-weight:700;font-family:var(--mono);}
+.mstat-label{font-size:10.8px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-top:1px;}
+.member-issues{padding:8px;max-height:200px;overflow-y:auto;}
+.m-issue{display:flex;align-items:center;gap:6px;padding:4px 5px;border-radius:4px;margin-bottom:2px;font-size:13.2px;}
+.m-issue:hover{background:var(--bg3);}
+.m-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.m-key{font-family:var(--mono);font-size:12px;color:var(--muted);flex-shrink:0;width:76px;}
+.m-sum{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.m-bar-wrap{padding:0 14px 12px;}
+.m-bar-track{background:var(--bg3);border-radius:3px;height:4px;}
+.m-bar-fill{height:4px;border-radius:3px;}
+
+/* GANTT */
+.gantt-wrap{overflow-x:auto;padding:0 24px 24px;}
+#gantt-container{width:max-content;min-width:100%;}
+.toolbar{display:flex;gap:6px;padding:0 24px 10px;flex-wrap:wrap;align-items:center;}
+/* EVOLUCAO */
+.evo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(172px,1fr));gap:10px;padding:0 24px 16px;}
+.evo-tile{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:12px 14px;}
+.evo-label{font-size:13.2px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:7px;line-height:1.2;}
+.evo-value{font-size:33.6px;font-weight:600;color:var(--text);line-height:1;}
+.evo-delta{font-size:14.4px;font-weight:600;margin-top:6px;display:flex;align-items:baseline;gap:5px;}
+.evo-delta span.evo-vs{color:var(--muted);font-weight:400;font-size:13.2px;}
+.evo-spark{margin-top:9px;display:block;width:100%;height:auto;}
+.evo-spark-wrap{position:relative;}
+.evo-spark-eixo{position:relative;height:14px;margin-top:3px;}
+.evo-spark-eixo span{position:absolute;top:0;font-family:var(--mono);font-size:12px;line-height:14px;color:var(--muted);white-space:nowrap;}
+.evo-spark-eixo span.cmp{color:var(--text);font-weight:700;}
+.evo-card{background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:16px;}
+.evo-card-title{font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px;}
+.evo-card-sub{font-size:13.2px;color:var(--muted);margin-bottom:16px;line-height:1.5;}
+.evo-legend{display:flex;gap:14px;font-size:13.2px;color:var(--muted);align-items:center;margin-bottom:14px;flex-wrap:wrap;}
+.evo-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px;}
+.evo-intro{margin:0 24px 16px;background:rgba(2,37,235,.12);border:1px solid rgba(2,37,235,.35);border-left:3px solid var(--blue);border-radius:8px;padding:13px 16px;display:flex;gap:12px;align-items:flex-start;}
+.evo-intro h4{font-size:14.4px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;}
+.evo-intro p{font-size:14.4px;color:#C0C8D4;line-height:1.6;margin-bottom:6px;}
+.evo-intro p:last-child{margin-bottom:0;color:var(--muted);font-size:13.2px;}
+.evo-obs{margin-top:15px;padding-top:14px;border-top:1px solid var(--bord);}
+.evo-obs-card{margin:0 24px 16px;background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:15px 17px;}
+.evo-obs-card .evo-obs{margin-top:0;padding-top:0;border-top:none;}
+.evo-obs-hd{font-size:13.2px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:9px;}
+.evo-obs p{font-size:14.4px;color:#C0C8D4;line-height:1.65;margin:0 0 8px;}
+.evo-obs p b{color:var(--text);font-weight:700;}
+.evo-obs .acao{font-size:14.4px;color:#E6EDF3;line-height:1.6;background:rgba(2,255,255,.06);border-left:2px solid var(--cyan);padding:8px 12px;border-radius:0 5px 5px 0;margin:0;}
+.dv-row{display:flex;align-items:center;gap:9px;margin-bottom:8px;}
+.dv-name{width:81px;font-size:13.2px;font-weight:600;text-align:right;flex-shrink:0;}
+.dv-track{flex:1;min-width:70px;position:relative;height:15px;background:var(--bg3);border-radius:3px;}
+.dv-zero{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#484F58;}
+.dv-bar{position:absolute;top:2px;bottom:2px;border-radius:2px;}
+.dv-delta{width:31px;font-size:14.4px;font-weight:700;text-align:right;flex-shrink:0;font-family:var(--mono);font-variant-numeric:tabular-nums;}
+.dv-detail{width:171px;flex-shrink:1;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--muted);font-family:var(--mono);}
+.dv-tag{font-size:10.8px;padding:1px 5px;border-radius:6px;background:var(--bg3);color:var(--muted);margin-left:5px;font-family:var(--font);}
+.dv-scale{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--gray);margin:6px 200px 0 83px;}
+.dv-scale span:nth-child(2){text-align:center;}.dv-scale span:last-child{text-align:right;}
+.s18-chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--bord);border-radius:14px;padding:4px 11px;font-size:14.4px;color:#C0C8D4;}
+.s18-chip b{color:var(--text);font-weight:700;}
+.fbtn{background:var(--bg3);border:1px solid var(--bord);color:var(--muted);padding:4px 10px;border-radius:14px;cursor:pointer;font-size:14.4px;transition:all .15s;}
+.fbtn.active,.fbtn:hover{background:var(--blue);color:#fff;border-color:var(--blue);}
+.today-btn{background:var(--dark);border:1px solid var(--blue);color:var(--cyan);padding:4px 10px;border-radius:14px;cursor:pointer;font-size:14.4px;margin-left:auto;}
+.m-hdr{display:flex;border-bottom:1px solid var(--bord);}
+.m-lbl-col{width:280px;min-width:280px;position:sticky;left:0;background:var(--bg);z-index:11;border-right:1px solid var(--bord);}
+.m-cell{background:var(--bg2);text-align:center;font-size:13.2px;font-weight:600;color:var(--cyan);padding:4px 0;border-right:1px solid var(--bord);flex-shrink:0;}
+.g-hdr{display:flex;position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--bord);}
+.g-lbl-col{width:280px;min-width:280px;padding:5px 10px;font-size:13.2px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;position:sticky;left:0;background:var(--bg);z-index:11;border-right:1px solid var(--bord);}
+.g-days{display:flex;flex-shrink:0;}
+.d-cell{width:var(--day);min-width:var(--day);text-align:center;font-size:12px;color:var(--muted);padding:3px 0;border-right:1px solid rgba(48,54,61,.4);}
+.d-cell.s18-d{color:var(--muted);}.d-cell.today-d{background:rgba(248,81,73,.15);color:var(--red);font-weight:600;}
+.g-row{display:flex;border-bottom:1px solid rgba(48,54,61,.3);transition:background .1s;}
+.g-row:hover{background:rgba(255,255,255,.025);}
+.grp-row{display:flex;background:var(--bg2);cursor:pointer;border-bottom:1px solid var(--bord);}
+.grp-row:hover{background:var(--bg3);}
+.grp-lbl{width:280px;min-width:280px;padding:6px 10px;display:flex;align-items:center;gap:8px;position:sticky;left:0;background:var(--bg2);z-index:5;border-right:1px solid var(--bord);}
+.grp-name{font-size:14.4px;font-weight:700;flex:1;}
+.grp-badges{display:flex;gap:4px;align-items:center;}
+.gbadge{font-size:10.8px;font-weight:700;padding:1px 5px;border-radius:8px;}
+.grp-tl{position:relative;flex:none;height:28px;background:var(--bg2);}
+.grp-summary{position:absolute;top:8px;left:8px;display:flex;gap:6px;}
+.gs-seg{height:12px;border-radius:2px;min-width:3px;}
+.task-rows{display:none;}
+.task-rows.open{display:block;}
+.task-row{display:flex;border-bottom:1px solid rgba(48,54,61,.2);background:rgba(0,0,0,.15);align-items:center;}
+.task-row:hover{background:rgba(255,255,255,.02);}
+.task-lbl{width:280px;min-width:280px;padding:3px 10px 3px 22px;display:flex;align-items:center;gap:6px;position:sticky;left:0;background:rgba(13,17,23,.9);z-index:5;border-right:1px solid var(--bord);}
+.task-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.task-key{font-family:var(--mono);font-size:10.8px;color:var(--muted);flex-shrink:0;width:81px;}
+.task-sum{font-size:12px;flex:1;color:#C0C8D4;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.task-tl{position:relative;flex:none;min-height:22px;}
+.task-bar{position:absolute;height:8px;border-radius:2px;top:50%;transform:translateY(-50%);opacity:.85;min-width:2px;}
+.task-bar.done{background:var(--green);}.task-bar.prog{background:var(--blue);}.task-bar.pend{background:var(--gray);}
+.task-bar.carry{background:linear-gradient(90deg,var(--blue),var(--purple));}
+.task-bar.semprev{background:repeating-linear-gradient(90deg,var(--gray) 0 5px,transparent 5px 9px);opacity:.75;border-radius:0;}
+.dbg{position:absolute;top:0;bottom:0;}
+.dbg.wknd{background:rgba(255,255,255,.012);}.dbg.sprint{background:rgba(2,37,235,.05);}
+.dbg.today-col{background:rgba(248,81,73,.08);}
+.dbg.s18{background:rgba(137,87,229,.07);}
+.ref-line{position:absolute;top:0;bottom:0;width:2px;z-index:8;}
+.ref-today{background:var(--red);opacity:.7;}.ref-end{background:var(--purple);opacity:.6;}
+.ref-s18{background:var(--cyan);opacity:.55;}
+.bar{position:absolute;height:12px;border-radius:2px;top:7px;opacity:.9;min-width:3px;cursor:pointer;}
+.bar.done{background:var(--green);}.bar.prog{background:var(--blue);}.bar.pend{background:var(--gray);}
+.bar.carry{background:linear-gradient(90deg,var(--blue),var(--purple));}
+.expand-icon{font-size:12px;color:var(--muted);flex-shrink:0;width:10px;}
+.g-tooltip{position:fixed;background:#21262D;border:1px solid #30363D;border-radius:6px;padding:8px 10px;font-size:13.2px;color:#E6EDF3;pointer-events:none;z-index:200;max-width:260px;display:none;line-height:1.5;box-shadow:0 4px 16px rgba(0,0,0,.5);}
+.footer{background:var(--bg2);border-top:1px solid var(--bord);padding:12px 24px;font-size:13.2px;color:var(--muted);border-top:1px solid var(--bord);display:flex;justify-content:space-between;}
+/* tablets — reduz o respiro lateral de 24px */
+@media(max-width:1024px){
+  .hdr,.tabs,.footer{padding-left:18px;padding-right:18px;}
+  .kpi-strip{padding-left:18px;padding-right:18px;}
+  .proj-view{padding:0 18px 20px;}
+  .team-view{padding:0 18px 20px;}
+  .grid-2{padding-left:18px !important;padding-right:18px !important;}
+  .toolbar,.gantt-wrap,.gantt-legend{padding-left:18px !important;padding-right:18px !important;}
+  #sdesk-areas{padding-left:18px !important;padding-right:18px !important;}
+  .sla-marco{margin-left:18px !important;margin-right:18px !important;}
+}
+@media(max-width:768px){
+  /* header */
+  .hdr{flex-wrap:wrap;gap:6px;padding:10px 14px;}
+  .hdr-title{font-size:19.2px;}
+  .hdr-sub{font-size:12px;line-height:1.4;}
+  .hdr-badge{align-self:flex-start;}
+  /* tabs */
+  .tabs{padding:0 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{padding:9px 12px;font-size:15.6px;flex-shrink:0;}
+  /* kpis */
+  .kpi-strip{padding:12px 14px;gap:8px;}
+  .kpi{padding:9px 11px;min-width:calc(50% - 4px);flex:none;}
+  .kpi-val{font-size:26.4px;}
+  /* grids */
+  .grid-2{grid-template-columns:1fr !important;gap:10px;padding-left:14px !important;padding-right:14px !important;}
+  .proj-view,.team-view{padding:0 14px 16px;}
+  .proj-grid{gap:8px;}
+  .team-grid{grid-template-columns:1fr;}
+  /* sdesk */
+  #sdesk-areas{padding:0 14px 20px !important;}
+  .sdesk-area-body{grid-template-columns:1fr !important;}
+  /* marco SLA */
+  .sla-marco{margin-left:14px !important;margin-right:14px !important;}
+  /* gantt */
+  .gantt-wrap{padding-left:14px !important;padding-right:14px !important;}
+  .toolbar{padding:0 14px 10px !important;}
+  .gantt-legend{padding-left:14px !important;padding-right:14px !important;flex-wrap:wrap;}
+  .m-lbl-col,.g-lbl-col,.grp-lbl,.task-lbl{width:150px;min-width:150px;}
+  /* painel detalhe */
+  .detail-panel{width:100%;right:-100%;}
+  /* footer */
+  .footer{flex-direction:column;gap:4px;padding:10px 14px;text-align:center;}
+}
+@media(max-width:480px){
+  .hdr,.tabs,.footer,.kpi-strip{padding-left:12px;padding-right:12px;}
+  .proj-view,.team-view{padding:0 12px 14px;}
+  .grid-2{padding-left:12px !important;padding-right:12px !important;}
+  #sdesk-areas{padding-left:12px !important;padding-right:12px !important;}
+  .sla-marco{margin-left:12px !important;margin-right:12px !important;}
+  .gantt-wrap,.toolbar,.gantt-legend{padding-left:12px !important;padding-right:12px !important;}
+  .kpi{min-width:calc(50% - 4px);}
+  .kpi-val{font-size:24px;}
+  .proj-grid{grid-template-columns:1fr 1fr;}
+  .m-lbl-col,.g-lbl-col,.grp-lbl,.task-lbl{width:120px;min-width:120px;}
+}
+/* Evolução: o gráfico por frente precisa de largura — solta os dois cards
+   em coluna antes do breakpoint geral, e some com o detalhe no celular
+   (o valor continua no title da barra) */
+@media(max-width:1200px){#panel-evolucao .grid-2{grid-template-columns:1fr !important;}}
+@media(max-width:560px){
+  .dv-detail{display:none;}
+  .dv-name{width:66px;}
+  .dv-scale{margin:6px 37px 0 69px;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-brand">Fenasbac TI</div>
+    <div class="hdr-title">Dashboard · Sprint S24</div>
+    <div class="hdr-sub">fenasbac-tech.atlassian.net · S24 encerrada: 23/11–07/12/2026 &nbsp;·&nbsp; S25 em andamento: 07/12–21/12/2026</div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;"><div class="hdr-badge" id="hdr-badge">—</div><div class="hdr-badge" style="border-color:var(--cyan);color:var(--cyan);">critério do relatório executivo</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('resumo')">⭐ Resumo</div>
+  <div class="tab" onclick="showTab('projetos')">🗂 Projetos</div>
+  <div class="tab" onclick="showTab('evolucao')">📈 Evolução</div>
+  <div class="tab" onclick="showTab('time')">👥 Time</div>
+  <div class="tab" onclick="showTab('gantt')">📅 Gantt</div>
+  <div class="tab" onclick="showTab('sdesk')">🎫 SDesk</div>
+</div>
+
+<!-- RESUMO EXECUTIVO -->
+<div class="panel active" id="panel-resumo">
+<div class="kpi-strip" id="resumo-kpis"></div>
+<div id="resumo-view" style="padding:0 24px 24px;"></div>
+</div>
+
+<!-- PROJETOS -->
+<div class="panel" id="panel-projetos">
+<div class="kpi-strip">
+  <div class="kpi ok"><div class="kpi-val" id="kpi-done">—</div><div class="kpi-label">Concluídos S24</div></div>
+  <div class="kpi warn"><div class="kpi-val" id="kpi-taxa">—</div><div class="kpi-label">Taxa geral</div></div>
+  <div class="kpi warn"><div class="kpi-val" id="kpi-carry">—</div><div class="kpi-label">Seguem p/ a S25</div></div>
+  <div class="kpi ok"><div class="kpi-val" id="kpi-projs">—</div><div class="kpi-label">Projetos</div></div>
+</div>
+<div id="bases-box" style="padding:0 24px 16px;"></div>
+<div class="grid-2" style="padding:0 24px 16px;">
+  <div style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:16px;">
+    <div style="font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;">Distribuição de Status S24</div>
+    <div style="display:flex;align-items:center;gap:24px;justify-content:center;">
+      <canvas id="donut" width="150" height="150"></canvas>
+      <div id="donut-legend" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+    <div class="evo-obs" id="desc-status"></div>
+  </div>
+  <div style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:16px;">
+    <div style="font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px;">Entregas por Projeto</div>
+    <div id="taxa-chart"></div>
+    <div class="evo-obs" id="desc-taxa"></div>
+  </div>
+</div>
+<div class="proj-view" id="proj-view"></div>
+</div>
+
+<!-- EVOLUCAO -->
+<div class="panel" id="panel-evolucao">
+<div class="evo-intro">
+  <div style="font-size:25.2px;flex-shrink:0;margin-top:1px;">📈</div>
+  <div>
+    <h4>O que esta aba mostra</h4>
+    <p>Compara a <strong style="color:var(--text);">sprint que acabou de fechar</strong> com a <strong style="color:var(--text);">anterior</strong>, para responder se o time evoluiu — e antecipa a carga que atravessa para a <strong style="color:var(--text);">sprint que inicia</strong>. Os cartões no topo trazem cada indicador com a variação em relação à sprint passada e a tendência das últimas três. O gráfico por frente mostra onde as entregas cresceram ou caíram. O último bloco é o que já entra na sprint nova.</p>
+    <p>Os números da sprint fechada são calculados dos dados desta própria página; os das sprints anteriores vêm dos dashboards daquelas sprints. De S22 a S24 a contagem é a mesma do relatório executivo: itens da sprint resolvidos dentro da janela, sem épicos e sem o checklist do Lift, com a S23 recontada nesse critério. S20 e S21 vêm de uma contagem anterior e servem só como referência de tendência. O quadro “De onde vem cada número”, na aba Projetos, traz o JQL de cada contagem.</p>
+  </div>
+</div>
+<div id="evo-comparacao" style="margin:0 24px 14px;"></div>
+<div class="evo-grid" id="evo-tiles"></div>
+<div class="evo-obs-card"><div class="evo-obs" id="evo-obs-kpi"></div></div>
+<div class="grid-2" style="padding:0 24px 16px;">
+  <div class="evo-card" id="evo-dumbbell"></div>
+  <div class="evo-card" id="evo-s18"></div>
+</div>
+</div>
+
+<!-- TIME -->
+<div class="panel" id="panel-time">
+<div class="kpi-strip">
+  <div class="kpi ok"><div class="kpi-val" id="kpi-time-done">—</div><div class="kpi-label">Concluídos</div></div>
+  <div class="kpi ok"><div class="kpi-val" id="kpi-time-membros">—</div><div class="kpi-label">Membros ativos</div></div>
+</div>
+<div class="team-view" id="team-view"></div>
+</div>
+
+<!-- GANTT -->
+<div class="panel" id="panel-gantt">
+<div class="kpi-strip" style="padding-bottom:8px;">
+  <div class="kpi ok"><div class="kpi-val" id="kpi-gantt-done">—</div><div class="kpi-label">Concluídos</div></div>
+  <div class="kpi"><div class="kpi-val">23/11</div><div class="kpi-label">Início S24</div></div>
+  <div class="kpi"><div class="kpi-val">07/12</div><div class="kpi-label">Fim S24</div></div>
+  <div class="kpi warn"><div class="kpi-val">09/11</div><div class="kpi-label">Início S23</div></div>
+  <div class="kpi warn"><div class="kpi-val">23/11</div><div class="kpi-label">Fim S23</div></div>
+  <div class="kpi"><div class="kpi-val" id="kpi-s20-count">–</div><div class="kpi-label">Atravessam p/ a S25</div></div>
+</div>
+<div class="toolbar">
+  <button class="fbtn active" onclick="setF('radar',this)" title="O que se moveu na S24: itens concluídos na janela e itens em andamento com data de entrega no Jira. Deixa de fora o backlog parado.">◎ Radar da sprint</button>
+  <button class="fbtn" onclick="setF('done',this)">✓ Concluídos</button>
+  <button class="fbtn" onclick="setF('carry',this)">→ Atravessam</button>
+  <button class="fbtn" onclick="setF('all',this)" title="Inclui o backlog: itens nunca iniciados e itens sem data de entrega no Jira.">⊕ Tudo</button>
+  <button class="fbtn" onclick="expandAll()">⊞ Expandir</button>
+  <button class="fbtn" onclick="collapseAll()">⊟ Recolher</button>
+  <button class="today-btn" onclick="scrollToToday()">📍 Hoje</button>
+</div>
+<div class="gantt-legend" style="display:flex;gap:18px;padding:0 24px 8px;font-size:13.2px;color:var(--muted);align-items:center;flex-wrap:wrap;">
+  <span style="display:flex;align-items:center;gap:5px;"><span style="width:20px;height:3px;background:#2EA043;opacity:.7;display:inline-block;border-radius:2px;"></span>Concluído</span>
+  <span style="display:flex;align-items:center;gap:5px;"><span style="width:20px;height:3px;background:linear-gradient(90deg,#0225EB,#8957E5);display:inline-block;border-radius:2px;"></span>Atravessa para a S25</span>
+  <span style="display:flex;align-items:center;gap:5px;"><span style="width:20px;height:3px;background:repeating-linear-gradient(90deg,#8B949E 0 5px,transparent 5px 9px);display:inline-block;"></span>Sem data de entrega no Jira</span>
+  <span style="display:flex;align-items:center;gap:5px;"><span style="width:2px;height:12px;background:#F85149;opacity:.7;display:inline-block;"></span>Fechamento da S24</span>
+</div>
+<div id="gantt-aviso" style="margin:0 24px 10px;font-size:13.2px;color:var(--muted);line-height:1.6;border-left:2px solid var(--cyan);padding-left:10px;"></div>
+<div class="gantt-wrap" id="gantt-wrap"><div id="gantt-container"></div></div>
+</div>
+
+<!-- SDESK -->
+<div class="panel" id="panel-sdesk">
+<div class="kpi-strip" id="sd-kpis"></div>
+<div id="sdesk-topo" style="padding:0 24px 16px;"></div>
+<div id="sdesk-cortes" style="padding:0 24px 16px;"></div>
+<div id="sdesk-trilhas" style="padding:0 24px 16px;">
+  <div style="font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;">Cumprimento de SLA por tipo de chamado</div>
+  <div id="sdesk-trilha-cards" style="display:flex;flex-direction:column;gap:7px;"></div>
+  <div id="sdesk-trilha-total" style="font-size:13.2px;color:var(--muted);margin-top:10px;font-style:italic;"></div>
+</div>
+<div style="padding:0 24px 24px;">
+  <details style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:12px 18px;">
+    <summary style="cursor:pointer;list-style:none;font-size:13.8px;color:#C0C8D4;">
+      <span style="font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;font-size:13.2px;">Os chamados um a um</span>
+      <span style="color:var(--muted);"> — abrir a lista completa por área ▾</span></summary>
+    <div id="sdesk-areas" style="display:flex;flex-direction:column;gap:14px;margin-top:14px;"></div>
+  </details>
+</div>
+</div>
+
+<!-- DETAIL PANEL -->
+<div class="detail-panel" id="detail-panel">
+  <div class="dp-hdr">
+    <div>
+      <div class="dp-proj" id="dp-proj-name">—</div>
+      <div class="dp-sub" id="dp-proj-sub">Clique em um projeto</div>
+    </div>
+    <button class="dp-close" onclick="closePanel()">✕</button>
+  </div>
+  <div class="dp-body">
+    <div class="dp-kpis" id="dp-kpis"></div>
+    <div class="dp-nota" id="dp-proj-nota" style="display:none;"></div>
+    <div class="dp-filt" id="dp-filt"></div>
+    <div class="dp-sec" id="dp-done-sec"><div class="dp-sec-title">✅ Concluídos</div><div id="dp-done-list"></div></div>
+    <div class="dp-sec" id="dp-prog-sec"><div class="dp-sec-title">↻ Em andamento</div><div id="dp-prog-list"></div></div>
+    <div class="dp-sec" id="dp-pend-sec"><div class="dp-sec-title">⏸ Atravessam para a próxima sprint</div><div id="dp-pend-list"></div></div>
+  </div>
+</div>
+
+<div class="g-tooltip" id="g-tooltip"></div>
+
+<div class="footer">
+  <span>SBS Quadra 02, Bloco A, Ed. Casa de São Paulo, 7º andar — Brasília/DF</span>
+  <span>Fenasbac TI · Sprint S24 · fechamento em 07/12/2026 · entregas no critério do relatório executivo (sprint, janela da sprint, sem épicos, sem o checklist do Lift) · SLA na régua global do JSM · apurado em 07/12/2026</span>
+</div>
+
+<script>
+// created e due vem do Jira (created / duedate), lidos em 27/10/2026.
+// Quando o Jira nao tem duedate: concluida usa a data real de resolucao;
+// aberta recebe semPrev:true, due = fim da sprint e a barra vai tracejada.
+// dueOrig = duedate morto no Jira, anterior a janela: a barra usaria uma data
+// de fevereiro e sumiria do Gantt, entao vale a data real de entrega.
+const ISSUES=[
+  {"key": "SISFENAS-56", "project": "SISFENAS", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "[SIS] Histórico das rodadas da rotina ASBAC e relatório do ponto focal sem ocorrências internas", "created": "2026-12-03", "due": "2026-12-03"},
+  {"key": "SISFENAS-48", "project": "SISFENAS", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "[SIS] Ligar a rotina da ASBAC Brasília em produção", "created": "2026-11-12", "due": "2026-12-02"},
+  {"key": "SISFENAS-55", "project": "SISFENAS", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "[SIS] Chamadas à API da WBC pelo pfSense (IP brasileiro da Fenasbac)", "created": "2026-12-02", "due": "2026-12-02"},
+  {"key": "FSYNC-67", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "5.10 Conferência final com o stg do SIS", "created": "2026-11-24", "due": "2026-12-03"},
+  {"key": "FSYNC-59", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "5.7 Testes de contrato do site e do conecta", "created": "2026-10-05", "due": "2026-12-03"},
+  {"key": "FSYNC-66", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "5.9 ASBAC Brasília pela WBC e dependentes do titular (stg)", "created": "2026-11-24", "due": "2026-12-03"},
+  {"key": "FSYNC-65", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "5.8 Importação nova do SIS na fenasync (stg)", "created": "2026-11-24", "due": "2026-11-24"},
+  {"key": "FSYNC-57", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "5.5 Guard e validação nas rotas do SIS", "created": "2026-10-05", "due": "2026-11-24"},
+  {"key": "FSYNC-49", "project": "FSYNC", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "3.7 Carga em lote pronta para produção", "created": "2026-10-05", "due": "2026-11-24"},
+  {"key": "CONECTA-131", "project": "CONECTA", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "Aba API ASBAC no dashboard: saúde e histórico da rotina da ASBAC Brasília (só admin)", "created": "2026-12-03", "due": "2026-12-03"},
+  {"key": "CONECTA-129", "project": "CONECTA", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "Criar o acesso ao Conecta do diretor da ASBAC Curitiba (Salvador)", "created": "2026-11-25", "due": "2026-12-01"},
+  {"key": "CONECTA-130", "project": "CONECTA", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "Analisar o erro de importação de cadastros da ASBAC Rio de Janeiro", "created": "2026-11-26", "due": "2026-12-01"},
+  {"key": "CONECTA-128", "project": "CONECTA", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "Criar os acessos ao Conecta das regionais que não participaram do treinamento (Rio, Recife e Curitiba)", "created": "2026-11-25", "due": "2026-11-25"},
+  {"key": "CONECTA-126", "project": "CONECTA", "status": "Concluído", "assignee": "Desenvolvimento", "summary": "Criar o acesso ao Conecta dos diretores executivos, incluindo o do Paulo Stein", "created": "2026-11-16", "due": "2026-11-25"},
+  {"key": "PORTAL-4", "project": "PORTAL", "status": "Concluído", "assignee": "Infra / Suporte N1", "summary": "Intranet - Implementação e Validação do Redesign em Ambiente de Staging (Pré-Produção)", "created": "2026-08-26", "due": "2026-12-04"},
+  {"key": "PROC-439", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Alinhar com o Thiago como seguir com as regionais que não participaram do treinamento", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-438", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Retomar o contato com as regionais que ainda não acessaram o Conecta e o Conecta Suporte", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-448", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Atualizar o quadro de demandas com o que surgiu no Planning COO e gerenciar o backlog", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-446", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Avisar a equipe que o novo site foi publicado", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-441", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Retomar a comunicação com as regionais que participaram do treinamento e ainda não acessaram o Conecta", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-437", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Discutir com o Rodrigoh quais projetos ele continua tocando", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-436", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Elaborar o relatório de transição de diretoria da TI para o Thiago", "created": "2026-11-23", "due": "2026-12-07"},
+  {"key": "PROC-431", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Configurar o SLA de primeira resposta do portal CSUP", "created": "2026-11-11", "due": "2026-12-07"},
+  {"key": "PROC-430", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Simplificar o fluxo de status do portal CSUP para quem é leigo", "created": "2026-11-11", "due": "2026-12-07"},
+  {"key": "PROC-427", "project": "PROC", "status": "Concluído", "assignee": "Coordenação", "summary": "Criar uma organização por ASBAC e adicionar os pontos focais como clientes", "created": "2026-11-10", "due": "2026-12-07"},
+  {"key": "CVM-53", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Preservar dados do v1 conforme política de retenção", "created": "2026-11-09", "due": "2026-12-07"},
+  {"key": "CVM-66", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Logs monitorados, sem erro 500", "created": "2026-11-09", "due": "2026-12-07"},
+  {"key": "CVM-85", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Logs monitorados, sem erro 500", "created": "2026-11-09", "due": "2026-12-07"},
+  {"key": "CVM-47", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Logs monitorados, sem erro 500", "created": "2026-11-09", "due": "2026-12-07"},
+  {"key": "CVM-93", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.4] Registrar conteúdos pós-publicação como nova demanda", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-74", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.4] Registrar conteúdos pós-publicação como nova demanda", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-55", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.4] Registrar conteúdos pós-publicação como nova demanda", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-52", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Arquivar repositório do v1 (não deletar)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-91", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Preservar dados do v1 conforme política de retenção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-90", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Arquivar repositório do v1 (não deletar)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-89", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Ativar redirects 301 do v1 para o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-88", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Desativar v1 ou colocar em manutenção após confirmar o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-86", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Acesso externo testado (fora da rede)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-83", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Formulário principal testado em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-82", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Home e páginas principais sem erro", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-81", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Site abrindo no domínio de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-80", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Ativar certificado SSL em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-79", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Invalidar cache do CDN", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-78", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Aplicar variáveis de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-77", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Executar build de produção com sucesso", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-76", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Apontar DNS/domínio de produção para o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-75", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[3.4] Testar em Chrome, Firefox e Safari", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-72", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Preservar dados do v1 conforme política de retenção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-71", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Arquivar repositório do v1 (não deletar)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-70", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Ativar redirects 301 do v1 para o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-69", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Desativar v1 ou colocar em manutenção após confirmar o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-67", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Acesso externo testado (fora da rede)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-64", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Formulário principal testado em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-63", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Home e páginas principais sem erro", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-62", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Site abrindo no domínio de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-61", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Ativar certificado SSL em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-60", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Invalidar cache do CDN", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-59", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Aplicar variáveis de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-58", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Executar build de produção com sucesso", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-57", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Apontar DNS/domínio de produção para o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-56", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[3.4] Testar em Chrome, Firefox e Safari", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-50", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.3] Desativar v1 ou colocar em manutenção após confirmar o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-48", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Acesso externo testado (fora da rede)", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-45", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Formulário principal testado em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-44", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Home e páginas principais sem erro", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-43", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[5.1] Site abrindo no domínio de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-42", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Ativar certificado SSL em produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-41", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Invalidar cache do CDN", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-40", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Aplicar variáveis de produção", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-39", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Executar build de produção com sucesso", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-38", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[4.3] Apontar DNS/domínio de produção para o v2", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "CVM-37", "project": "CVM", "status": "Concluído", "assignee": "Conteúdo", "summary": "[3.4] Testar em Chrome, Firefox e Safari", "created": "2026-11-09", "due": "2026-12-03"},
+  {"key": "TECH-154", "project": "TECH", "status": "Concluído", "assignee": "Coordenação", "summary": "Enviar lista de máquinas para aprovação da Diretoria", "created": "2026-10-13", "due": "2026-12-07"},
+  {"key": "TECH-157", "project": "TECH", "status": "Concluído", "assignee": "Infra / Suporte N1", "summary": "Providenciar devolução da máquina da Ana Flávia", "created": "2026-10-26", "due": "2026-12-03"},
+  {"key": "TECH-158", "project": "TECH", "status": "Concluído", "assignee": "Infra / Suporte N1", "summary": "Configurar rotina de saldo devedor no Railway - PGAFI", "created": "2026-11-06", "due": "2026-12-02"},
+  {"key": "TECH-161", "project": "TECH", "status": "Concluído", "assignee": "Infra / Suporte N1", "summary": "Verificar falha de acesso RDP no servidor do PGAFI(10.0.10.10)", "created": "2026-11-23", "due": "2026-11-24"},
+  {"key": "TECH-135", "project": "TECH", "status": "Concluído", "assignee": "Infra / Suporte N1", "summary": "Cotação de upgrade de RAM (equipamentos com até 8GB)", "created": "2026-09-22", "due": "2026-11-24"},
+  {"key": "CERTI-17", "project": "CERTI", "status": "Em andamento", "assignee": "Desenvolvimento", "summary": "Avaliar as sugestões de refinamento da plataforma de Certificados (Marketing)", "created": "2026-10-22", "due": "2026-12-07", "semPrev": true},
+  {"key": "FSYNC-50", "project": "FSYNC", "status": "Tarefas pendentes", "assignee": "Desenvolvimento", "summary": "3.8 Rodar a carga inicial em produção", "created": "2026-10-05", "due": "2026-12-11"},
+  {"key": "CONECTA-114", "project": "CONECTA", "status": "DEPENDÊNCIA EXTERNA", "assignee": "Desenvolvimento", "summary": "Carga inicial dos associados ativos e dependentes (Definmir data de corte)", "created": "2026-10-13", "due": "2027-01-04"},
+  {"key": "PORTAL-6", "project": "PORTAL", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Publicação do Redesign em Produção (Deploy) e Plano de Comunicação", "created": "2026-08-26", "due": "2026-12-08"},
+  {"key": "PROC-447", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Enviar o e-mail com as instruções de visualização compartilhada de chamados", "created": "2026-11-23", "due": "2026-12-11"},
+  {"key": "PROC-443", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Enviar o termo de uso de equipamento para a Sara", "created": "2026-11-23", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-442", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Ajustar a visibilidade dos chamados da Consultoria para toda a equipe, como no Marketing", "created": "2026-11-23", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-440", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Aplicar os ajustes solicitados pelo Rodrigoh na política BYOD (GOV-TI-10)", "created": "2026-11-23", "due": "2026-12-18"},
+  {"key": "PROC-434", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Replicar no SDesk o link direto do formulário certo no fim de cada artigo", "created": "2026-11-11", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-424", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Criar o projeto de suporte do Conecta no Service Desk (portal dos pontos focais)", "created": "2026-11-10", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-423", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Ajustes no documento de planejamento estratégico", "created": "2026-11-09", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-422", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Ajustes no documento de onboarding multiárea", "created": "2026-11-09", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-421", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Incluir o artigo de BYOD no índice da página inicial do TBDC", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-420", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"O que NÃO é atendido pela TI\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-419", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Reportar um incidente: algo parou de funcionar\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-418", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Guia do Portal SDesk\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-417", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Catálogo de Serviços de TI — o que você pode solicitar\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-416", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Revisar o Offboarding dentro de \"Onboarding – Regras\" e as cópias duplicadas no espaço pessoal", "created": "2026-11-04", "due": "2026-12-18"},
+  {"key": "PROC-415", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Criar o artigo novo de autoatendimento sobre BYOD", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-414", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar os artigos \"Como solicitar acesso a um sistema\" e \"Cuidando das suas senhas\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-413", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Equipamentos de TI – Regras e Solicitações\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-412", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Onboarding – Regras\"", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-411", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar a base de conhecimento (Confluence) para citar o BYOD", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-410", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Marcar o BYOD no inventário (Jira Assets)", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-409", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Definir o chamado de adesão ao BYOD para quem já trabalha na Fenasbac e levar os mesmos campos", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-408", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Validar a pré-visualização dos dois formulários e conferir o reporte do Chrome", "created": "2026-11-04", "due": "2026-11-27"},
+  {"key": "PROC-401", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Confirmar os códigos GOV-TI-10 e MOD-TI-09 e resolver a duplicidade do GOV-TI-08", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-400", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Publicar a política e o termo na base de conhecimento (Confluence)", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-399", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Obter a aprovação da Diretoria de Inovação e Estratégia", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-398", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Colher a contribuição dos líderes das áreas sobre a política", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-397", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Alinhar com o Tech Lead: BitLocker fora do Windows e destino da chave de recuperação", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-396", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Validar a política e o termo BYOD com o Tech Lead", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-395", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Incluir a opção de BYOD nos formulários do SDesk (Integração e Desligamento)", "created": "2026-11-04", "due": "2027-01-08"},
+  {"key": "PROC-394", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar a biblioteca de documentos para citar o BYOD", "created": "2026-11-04", "due": "2027-01-08"},
+  {"key": "PROC-393", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Formalizar a Política de Uso de Equipamento Próprio (GOV-TI-10) e o Termo BYOD (MOD-TI-09)", "created": "2026-11-04", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-374", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Acompanhar a carga inicial do WBC e a data de corte (01/11)", "created": "2026-10-13", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-373", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Cobrar o desenvolvimento do endpoint pelo WBC", "created": "2026-10-13", "due": "2027-01-08"},
+  {"key": "PROC-369", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "NordPass: Onda 2 Consórcio (convite, cofre e treinamento)", "created": "2026-10-13", "due": "2026-12-07", "semPrev": true},
+  {"key": "PROC-368", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "NordPass: encerrar e documentar a Onda 1 Financeiro", "created": "2026-10-13", "due": "2026-12-07", "semPrev": true},
+  {"key": "QSENTINEL-15", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Definir processo de validação e aprovação do analista", "created": "2026-10-26", "due": "2027-01-08"},
+  {"key": "QSENTINEL-6", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Definir KPIs e critério de sucesso da PoC", "created": "2026-10-26", "due": "2027-01-08"},
+  {"key": "QSENTINEL-5", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Next Day e Publicação", "created": "2026-09-24", "due": "2027-03-31"},
+  {"key": "QSENTINEL-4", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Acompanhamento e Relatório", "created": "2026-09-24", "due": "2026-12-14"},
+  {"key": "QSENTINEL-3", "project": "QSENTINEL", "status": "A fazer", "assignee": "Tech Lead", "summary": "Desenvolvimento e Validação", "created": "2026-09-24", "due": "2027-01-15"},
+  {"key": "QSENTINEL-2", "project": "QSENTINEL", "status": "Fazendo", "assignee": "Coordenação", "summary": "Escopo e KPIs", "created": "2026-09-24", "due": "2026-11-27"},
+  {"key": "CVM-92", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-87", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-84", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-73", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-68", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-65", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-54", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-51", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[5.3] Ativar redirects 301 do v1 para o v2", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-49", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-46", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-36", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Leap", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-35", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Sandbox", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-34", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Nexus", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "CVM-32", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Compartilhar o Guia do Editor e registrar a passagem do site", "created": "2026-11-06", "due": "2026-12-18"},
+  {"key": "CVM-31", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Agendar e conduzir a reunião de passagem após a publicação", "created": "2026-11-06", "due": "2026-12-18"},
+  {"key": "CVM-30", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Verificar se o Guia do Editor cobre a estrutura de Programas e complementar", "created": "2026-11-06", "due": "2026-12-18"},
+  {"key": "CVM-29", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Conduzir a passagem da estrutura de Programas (Nexus, Leap e Sandbox)", "created": "2026-11-06", "due": "2026-12-18"},
+  {"key": "CVM-28", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Enviar o manual do editor e os demais documentos da entrega do site", "created": "2026-10-13", "due": "2026-12-07"},
+  {"key": "CVM-12", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Aplicar o checklist de migração e publicação na nova versão do Site Nexus", "created": "2026-06-08", "due": "2026-12-07"},
+  {"key": "STRAPI-25", "project": "STRAPI", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[Lift] Estruturação de conteúdo no gestor de conteúdo", "created": "2026-05-03", "due": "2026-12-21"},
+  {"key": "TECH-170", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Realizar cotação de licenças para leitor de PDF", "created": "2026-12-03", "due": "2026-12-10"},
+  {"key": "TECH-169", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Preparar as 4 máquinas substituídas para baixa (formatação segura e inventário)", "created": "2026-11-24", "due": "2026-12-18"},
+  {"key": "TECH-168", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Configurar e entregar as 4 máquinas novas", "created": "2026-11-24", "due": "2026-12-15"},
+  {"key": "TECH-167", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Executar os 5 upgrades de memória (8 para 16 GB)", "created": "2026-11-24", "due": "2026-12-18"},
+  {"key": "TECH-166", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Comprar as memórias de 16 GB para os 5 upgrades", "created": "2026-11-24", "due": "2026-12-10"},
+  {"key": "TECH-165", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Comprar as 4 máquinas aprovadas na Black Friday", "created": "2026-11-24", "due": "2026-12-15"},
+  {"key": "TECH-163", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Verificar câmeras do Start", "created": "2026-11-23", "due": "2026-12-07", "semPrev": true},
+  {"key": "TECH-162", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Reconfigurar o NAT no novo firewall", "created": "2026-11-23", "due": "2026-12-11"},
+  {"key": "TECH-160", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Reconfigurar a VPN no novo firewall e atualizar o acesso dos colaboradores", "created": "2026-11-22", "due": "2026-12-18"},
+  {"key": "TECH-136", "project": "TECH", "status": "Aguardando Cliente", "assignee": "Infra / Suporte N1", "summary": "Realizar cotação e troca de máquina", "created": "2026-09-24", "due": "2026-12-11"},
+  {"key": "FENASBR-348", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Infra / Suporte N1", "summary": "Aplicar os ajustes de layout da página dos 60 anos (texto e fotos da seção sobre)", "created": "2026-11-26", "due": "2026-12-11"},
+  {"key": "FENASBR-271", "project": "FENASBR", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Aplicar o checklist de migração e publicação na versão ampliada da página dos 60 anos", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-270", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Responsividade e testes em diferentes tamanhos de tela", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-269", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Remover o mapa de hexágonos e a captura de e-mail da v1", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-268", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Rodapé com texto de encerramento", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-267", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Encerramento com posts do Instagram e botão Seguir", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-266", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Galeria das celebrações pelo Brasil com filtro por cidade", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-265", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Trilha sonora", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-264", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Depoimentos em vídeo", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-263", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Palavra da presidência com foto em faixa", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-262", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Linha do tempo redesenhada", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-261", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Introdução com mosaico de fotos históricas", "created": "2026-11-09", "due": "2026-12-18"},
+  {"key": "FENASBR-260", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Abertura com blocos 60 anos e frase de destaque", "created": "2026-11-09", "due": "2026-12-18"}
+];
+
+// Sprint S25 (07/12-21/12), lida do objeto Sprint do Jira em 07/12/2026.
+// carry:true = item que ja estava na S24 e atravessou em aberto.
+// Fora: checklist do Lift e o checklist pendente da pagina 60 anos v2 (64 itens), contados a parte.
+const S22_ISSUES=[
+  {"key": "SISFENAS-57", "project": "SISFENAS", "status": "Tarefas pendentes", "assignee": "Desenvolvimento", "summary": "Verificar duplicidade de cadastros na API da WBC"},
+  {"key": "CERTI-18", "project": "CERTI", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Retorno sobre viabilidade das sugestões da Mari (Certificados)"},
+  {"key": "CERTI-17", "project": "CERTI", "status": "Em andamento", "assignee": "Desenvolvimento", "summary": "Avaliar as sugestões de refinamento da plataforma de Certificados (Marketing)", "carry": true},
+  {"key": "FSYNC-50", "project": "FSYNC", "status": "Tarefas pendentes", "assignee": "Desenvolvimento", "summary": "3.8 Rodar a carga inicial em produção", "carry": true},
+  {"key": "CONECTA-114", "project": "CONECTA", "status": "DEPENDÊNCIA EXTERNA", "assignee": "Desenvolvimento", "summary": "Carga inicial dos associados ativos e dependentes (Definmir data de corte)", "carry": true},
+  {"key": "PORTAL-6", "project": "PORTAL", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Publicação do Redesign em Produção (Deploy) e Plano de Comunicação", "carry": true},
+  {"key": "PROC-447", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Enviar o e-mail com as instruções de visualização compartilhada de chamados", "carry": true},
+  {"key": "PROC-443", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Enviar o termo de uso de equipamento para a Sara", "carry": true},
+  {"key": "PROC-442", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Ajustar a visibilidade dos chamados da Consultoria para toda a equipe, como no Marketing", "carry": true},
+  {"key": "PROC-440", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Aplicar os ajustes solicitados pelo Rodrigoh na política BYOD (GOV-TI-10)", "carry": true},
+  {"key": "PROC-434", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Replicar no SDesk o link direto do formulário certo no fim de cada artigo", "carry": true},
+  {"key": "PROC-424", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Criar o projeto de suporte do Conecta no Service Desk (portal dos pontos focais)", "carry": true},
+  {"key": "PROC-423", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Ajustes no documento de planejamento estratégico", "carry": true},
+  {"key": "PROC-422", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Ajustes no documento de onboarding multiárea", "carry": true},
+  {"key": "PROC-421", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Incluir o artigo de BYOD no índice da página inicial do TBDC", "carry": true},
+  {"key": "PROC-420", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"O que NÃO é atendido pela TI\"", "carry": true},
+  {"key": "PROC-419", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Reportar um incidente: algo parou de funcionar\"", "carry": true},
+  {"key": "PROC-418", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Guia do Portal SDesk\"", "carry": true},
+  {"key": "PROC-417", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Catálogo de Serviços de TI — o que você pode solicitar\"", "carry": true},
+  {"key": "PROC-416", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "Revisar o Offboarding dentro de \"Onboarding – Regras\" e as cópias duplicadas no espaço pessoal", "carry": true},
+  {"key": "PROC-415", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Criar o artigo novo de autoatendimento sobre BYOD", "carry": true},
+  {"key": "PROC-414", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar os artigos \"Como solicitar acesso a um sistema\" e \"Cuidando das suas senhas\"", "carry": true},
+  {"key": "PROC-413", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Equipamentos de TI – Regras e Solicitações\"", "carry": true},
+  {"key": "PROC-412", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar o artigo \"Onboarding – Regras\"", "carry": true},
+  {"key": "PROC-411", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar a base de conhecimento (Confluence) para citar o BYOD", "carry": true},
+  {"key": "PROC-410", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Marcar o BYOD no inventário (Jira Assets)", "carry": true},
+  {"key": "PROC-409", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Definir o chamado de adesão ao BYOD para quem já trabalha na Fenasbac e levar os mesmos campos", "carry": true},
+  {"key": "PROC-408", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Validar a pré-visualização dos dois formulários e conferir o reporte do Chrome", "carry": true},
+  {"key": "PROC-401", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Confirmar os códigos GOV-TI-10 e MOD-TI-09 e resolver a duplicidade do GOV-TI-08", "carry": true},
+  {"key": "PROC-400", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Publicar a política e o termo na base de conhecimento (Confluence)", "carry": true},
+  {"key": "PROC-399", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Obter a aprovação da Diretoria de Inovação e Estratégia", "carry": true},
+  {"key": "PROC-398", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Colher a contribuição dos líderes das áreas sobre a política", "carry": true},
+  {"key": "PROC-397", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Alinhar com o Tech Lead: BitLocker fora do Windows e destino da chave de recuperação", "carry": true},
+  {"key": "PROC-396", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Validar a política e o termo BYOD com o Tech Lead", "carry": true},
+  {"key": "PROC-395", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Incluir a opção de BYOD nos formulários do SDesk (Integração e Desligamento)", "carry": true},
+  {"key": "PROC-394", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Atualizar a biblioteca de documentos para citar o BYOD", "carry": true},
+  {"key": "PROC-393", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "Formalizar a Política de Uso de Equipamento Próprio (GOV-TI-10) e o Termo BYOD (MOD-TI-09)", "carry": true},
+  {"key": "PROC-374", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Acompanhar a carga inicial do WBC e a data de corte (01/11)", "carry": true},
+  {"key": "PROC-373", "project": "PROC", "status": "Aguardando Cliente", "assignee": "Coordenação", "summary": "Cobrar o desenvolvimento do endpoint pelo WBC", "carry": true},
+  {"key": "PROC-369", "project": "PROC", "status": "Em andamento", "assignee": "Coordenação", "summary": "NordPass: Onda 2 Consórcio (convite, cofre e treinamento)", "carry": true},
+  {"key": "PROC-368", "project": "PROC", "status": "Tarefas pendentes", "assignee": "Coordenação", "summary": "NordPass: encerrar e documentar a Onda 1 Financeiro", "carry": true},
+  {"key": "QSENTINEL-15", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Definir processo de validação e aprovação do analista", "carry": true},
+  {"key": "QSENTINEL-6", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Definir KPIs e critério de sucesso da PoC", "carry": true},
+  {"key": "QSENTINEL-5", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Next Day e Publicação", "carry": true},
+  {"key": "QSENTINEL-4", "project": "QSENTINEL", "status": "A fazer", "assignee": "Coordenação", "summary": "Acompanhamento e Relatório", "carry": true},
+  {"key": "QSENTINEL-3", "project": "QSENTINEL", "status": "A fazer", "assignee": "Tech Lead", "summary": "Desenvolvimento e Validação", "carry": true},
+  {"key": "QSENTINEL-2", "project": "QSENTINEL", "status": "Fazendo", "assignee": "Coordenação", "summary": "Escopo e KPIs", "carry": true},
+  {"key": "CVM-92", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "carry": true},
+  {"key": "CVM-87", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "carry": true},
+  {"key": "CVM-84", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "carry": true},
+  {"key": "CVM-73", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "carry": true},
+  {"key": "CVM-68", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "carry": true},
+  {"key": "CVM-65", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "carry": true},
+  {"key": "CVM-54", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.4] Fechar épico e cards no Jira com registro", "carry": true},
+  {"key": "CVM-51", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[5.3] Ativar redirects 301 do v1 para o v2", "carry": true},
+  {"key": "CVM-49", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[5.2] Search Console sem erros de indexação (24 a 48h)", "carry": true},
+  {"key": "CVM-46", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "[5.1] Integração principal ativa e recebendo dados", "carry": true},
+  {"key": "CVM-36", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Leap", "carry": true},
+  {"key": "CVM-35", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Sandbox", "carry": true},
+  {"key": "CVM-34", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Concluir checklist de migração e go-live do Site Nexus", "carry": true},
+  {"key": "CVM-32", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Compartilhar o Guia do Editor e registrar a passagem do site", "carry": true},
+  {"key": "CVM-31", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Agendar e conduzir a reunião de passagem após a publicação", "carry": true},
+  {"key": "CVM-30", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Verificar se o Guia do Editor cobre a estrutura de Programas e complementar", "carry": true},
+  {"key": "CVM-29", "project": "CVM", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Conduzir a passagem da estrutura de Programas (Nexus, Leap e Sandbox)", "carry": true},
+  {"key": "CVM-28", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Enviar o manual do editor e os demais documentos da entrega do site", "carry": true},
+  {"key": "CVM-12", "project": "CVM", "status": "Em andamento", "assignee": "Conteúdo", "summary": "Aplicar o checklist de migração e publicação na nova versão do Site Nexus", "carry": true},
+  {"key": "STRAPI-25", "project": "STRAPI", "status": "Em andamento", "assignee": "Conteúdo", "summary": "[Lift] Estruturação de conteúdo no gestor de conteúdo", "carry": true},
+  {"key": "TECH-173", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Desenvolvimento", "summary": "Realizar cotação de câmeras e teclados para a equipe   Ti"},
+  {"key": "TECH-172", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Realizar Factory Reset no roteador Bipede AP"},
+  {"key": "TECH-171", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Cotação de celular (nível analista) — Aquiles"},
+  {"key": "TECH-170", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Realizar cotação de licenças para leitor de PDF", "carry": true},
+  {"key": "TECH-169", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Preparar as 4 máquinas substituídas para baixa (formatação segura e inventário)", "carry": true},
+  {"key": "TECH-168", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Configurar e entregar as 4 máquinas novas", "carry": true},
+  {"key": "TECH-167", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Executar os 5 upgrades de memória (8 para 16 GB)", "carry": true},
+  {"key": "TECH-166", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Comprar as memórias de 16 GB para os 5 upgrades", "carry": true},
+  {"key": "TECH-165", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Comprar as 4 máquinas aprovadas na Black Friday", "carry": true},
+  {"key": "TECH-163", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Verificar câmeras do Start", "carry": true},
+  {"key": "TECH-162", "project": "TECH", "status": "Tarefas pendentes", "assignee": "Infra / Suporte N1", "summary": "Reconfigurar o NAT no novo firewall", "carry": true},
+  {"key": "TECH-160", "project": "TECH", "status": "Em andamento", "assignee": "Infra / Suporte N1", "summary": "Reconfigurar a VPN no novo firewall e atualizar o acesso dos colaboradores", "carry": true},
+  {"key": "TECH-136", "project": "TECH", "status": "Aguardando Cliente", "assignee": "Infra / Suporte N1", "summary": "Realizar cotação e troca de máquina", "carry": true},
+  {"key": "FENASBR-348", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Infra / Suporte N1", "summary": "Aplicar os ajustes de layout da página dos 60 anos (texto e fotos da seção sobre)", "carry": true},
+  {"key": "FENASBR-271", "project": "FENASBR", "status": "Tarefas pendentes", "assignee": "Conteúdo", "summary": "Aplicar o checklist de migração e publicação na versão ampliada da página dos 60 anos", "carry": true},
+  {"key": "FENASBR-270", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Responsividade e testes em diferentes tamanhos de tela", "carry": true},
+  {"key": "FENASBR-269", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Remover o mapa de hexágonos e a captura de e-mail da v1", "carry": true},
+  {"key": "FENASBR-268", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Rodapé com texto de encerramento", "carry": true},
+  {"key": "FENASBR-267", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Encerramento com posts do Instagram e botão Seguir", "carry": true},
+  {"key": "FENASBR-266", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Galeria das celebrações pelo Brasil com filtro por cidade", "carry": true},
+  {"key": "FENASBR-265", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Trilha sonora", "carry": true},
+  {"key": "FENASBR-264", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Depoimentos em vídeo", "carry": true},
+  {"key": "FENASBR-263", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Palavra da presidência com foto em faixa", "carry": true},
+  {"key": "FENASBR-262", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Linha do tempo redesenhada", "carry": true},
+  {"key": "FENASBR-261", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Introdução com mosaico de fotos históricas", "carry": true},
+  {"key": "FENASBR-260", "project": "FENASBR", "status": "Aguardando Cliente", "assignee": "Conteúdo", "summary": "[60 Anos v2] Abertura com blocos 60 anos e frase de destaque", "carry": true}
+];
+
+const PROJ_META={
+  "FSYNC":{name:"Nova versão do sistema interno",color:"#00B3D6",cat:"Produtos"},
+  "SISFENAS":{name:"Integração de Brasília",color:"#2EA043",cat:"Produtos"},
+  "CONECTA":{name:"Conecta (regionais)",color:"#00C7FF",cat:"Produtos"},
+  "QSENTINEL":{name:"Q.Sentinel (piloto de IA)",color:"#8957E5",cat:"Produtos"},
+  "CERTI":{name:"Certificados",color:"#D29922",cat:"Produtos"},
+  "FAUTH":{name:"Login único (Fenasbac ID)",color:"#2F6BFF",cat:"Produtos"},
+  "FIA":{name:"Fenasbac IA",color:"#8957E5",cat:"Produtos"},
+  "FENASHUB":{name:"Fenasbac Hub",color:"#00C7FF",cat:"Produtos"},
+  "GEP":{name:"Plataforma GEP",color:"#2EA043",cat:"Produtos"},
+  "FENASIO":{name:"Clube F / Inovação",color:"#00C7FF",cat:"Produtos"},
+  "ANALYTICS":{name:"Analytics",color:"#D29922",cat:"Produtos"},
+  "NEWCON":{name:"Newcon",color:"#2EA043",cat:"Produtos"},
+  "PROC":{name:"Processos e governança",color:"#FF69B4",cat:"Operacional / Interno"},
+  "TECH":{name:"Infraestrutura e máquinas",color:"#8B949E",cat:"Operacional / Interno"},
+  "PORTAL":{name:"Portal interno (Intranet)",color:"#7C5CFC",cat:"Operacional / Interno"},
+  "ENG":{name:"Engenharia",color:"#7C5CFC",cat:"Operacional / Interno"},
+  "ETI":{name:"Roadmap ETI",color:"#7C5CFC",cat:"Operacional / Interno"},
+  "SDESK":{name:"Service Desk",color:"#00C7FF",cat:"Operacional / Interno"},
+  "CVM":{name:"Sites Nexus, Leap e Sandbox",color:"#FF8C00",cat:"Conteúdo / Sites"},
+  "FENASBR":{name:"Site Fenasbac.br e página 60 anos",color:"#FF6B6B",cat:"Conteúdo / Sites"},
+  "STRAPI":{name:"Gestor de conteúdo dos sites",color:"#FF8C00",cat:"Conteúdo / Sites"},
+  "LIFT":{name:"Ecossistema Lift",color:"#FF8C00",cat:"Conteúdo / Sites"},
+  "SRR":{name:"Regulation Rocks",color:"#00C7FF",cat:"Conteúdo / Sites"},
+  "DOCS":{name:"DOCS",color:"#FF8C00",cat:"Conteúdo / Sites"},
+  "SYNCOOP":{name:"Syncoop",color:"#2EA043",cat:"Conteúdo / Sites"},
+};
+// ===================== RESUMO EXECUTIVO =====================
+// Narrativa do Relatorio Executivo da S24, versao final revisada pela coordenacao
+// em 07/12/2026 (Google Doc Relatorio_Executivo_S24_TI). Prosa, nao se recalcula do Jira.
+const RESUMO={
+  "frase": "A S24 validou a migração do sistema interno de associados para a nova versão e colocou a integração de Brasília para buscar os dados sozinha, destravando duas frentes que estavam presas.",
+  "avancou": "A migração do sistema interno foi validada com 596 testes, que reproduzem o uso real em todas as telas e caminhos, sem nenhuma falha; e a integração de Brasília passou a buscar os dados da regional automaticamente três vezes por dia (11:30, 15:30 e 20:30).",
+  "atencao": "A regra que mantém os cadastros de Brasília atualizados sozinha ainda depende do fornecedor, e a adesão das regionais ao Conecta segue baixa.",
+  "destaques": [
+    {
+      "t": "Migração do sistema interno de associados",
+      "d": "O sistema interno é onde ficam os cadastros dos associados, dos dependentes e dos benefícios. Ele rodava em versões antigas, difíceis de manter. Nesta sprint migramos essas partes para uma versão nova e única. Para ter segurança, desligamos o sistema antigo, ligamos o novo e rodamos 596 testes que reproduzem o uso real em todas as telas; todos passaram. Ficaram em espera a migração de uma tabela e a importação do ambiente de teste, por falta de um registro prévio dos dados. A virada definitiva em produção acontece na S25."
+    },
+    {
+      "t": "Integração da base de Brasília",
+      "d": "A Fenasbac passou a receber o cadastro de associados da ASBAC Brasília direto do sistema da regional, sem digitação manual. A conexão estava travada porque saía de um endereço de internet fora do Brasil, bloqueado pelo ambiente do fornecedor. Resolvemos com um caminho interno que dá à Fenasbac um endereço brasileiro fixo, e o sistema passou a buscar os dados três vezes por dia. <b>O que ainda falta:</b> a rota de atualização, que faz uma mudança feita na regional refletir aqui sozinha. Depende de desenvolvimento do fornecedor e entra na S25, junto com a carga inicial dos cadastros dos últimos 90 dias."
+    },
+    {
+      "t": "Conecta nas regionais",
+      "d": "Depois do treinamento conjunto em 10/11, liberamos em 25/11 o acesso de consulta dos diretores executivos, cada um com visão da própria regional, e o acesso de visão nacional da presidência. Nesta sprint criamos os acessos de Rio de Janeiro, Recife e Curitiba, que não participaram do treinamento, e retomamos o contato com elas. Hoje usam a ferramenta São Paulo, Salvador e Porto Alegre. O novo acompanhamento com todas as regionais acontece na sexta, 11/12."
+    },
+    {
+      "t": "Q.Sentinel, piloto de inteligência artificial",
+      "d": "A TI concluiu a preparação: escopo definido dentro do programa Next, base reduzida de 650 para 130 campos em quatro pontos de troca de dados, classificação de sensibilidade aplicada e amostra fictícia validada. A reunião de 07/12, que traria a primeira demonstração e a liberação dos acessos, não aconteceu. A Q.Sentinel sugeriu nova data para quarta, 09/12, das 10h às 11h30, e aguardamos confirmação. A extensão dos testes até janeiro depende das evidências dessa demonstração; um novo adiamento comprimiria a janela de validação."
+    }
+  ],
+  "radar": [
+    {
+      "t": "A rota de atualização de cadastro de Brasília depende de assinatura e de desenvolvimento do fornecedor",
+      "i": "A busca já roda, mas sem essa regra os cadastros não se mantêm atualizados sozinhos. A proposta entre a ASBAC e a WBC ainda não foi assinada e as duas partes seguem negociando.",
+      "a": "Acompanhar o retorno da assinatura e implementar a rota assim que o fornecedor liberar."
+    },
+    {
+      "t": "Adesão das regionais ao Conecta",
+      "i": "Acessos criados, mas o uso ainda é baixo; é uma barreira cultural, não técnica.",
+      "a": "Acompanhamento com as regionais na sexta, 11/12, com apoio das lideranças."
+    }
+  ],
+  "panorama": [
+    "<b>Portal interno (Intranet):</b> é o portal de uso diário dos colaboradores. O redesenho ficou pronto em ambiente de teste, com central de acesso aos sistemas, mural e organograma por área, busca rápida, calendário com a agenda da federação e os aniversários, e aviso do status dos sistemas. Por decisão da equipe, a publicação oficial fica para depois do recesso, já que não há uso imediato no fim do ano.",
+    "<b>Conecta Tira Dúvidas:</b> o canal de suporte das regionais ficou configurado em 07/12, com uma organização por regional, fluxo simples e prazo de primeira resposta.",
+    "<b>Máquinas:</b> a Diretoria de Inovação e Estratégia aprovou em 24/11 a atualização de nove máquinas lentas, quatro trocas e cinco ampliações de memória, destinadas às áreas de Consultoria e de Inovação. Os quatro equipamentos novos saíram por R$ 5.274,07 cada, contra R$ 5.897,99 do preço de Black Friday, o que representou R$ 2.495,68 de economia na compra, com total de R$ 21.096,28. As memórias chegam em 10/12 e os equipamentos em 15/12. A troca é feita por empresa contratada, para evitar risco no manuseio.",
+    "<b>Governança documental:</b> atualizamos os modelos e processos internos de TI e criamos os campos de equipamento próprio nos formulários de entrada e saída de colaboradores.",
+    "<b>Ecossistema Lift:</b> seguiu a migração dos três sites do Lift da versão antiga para a nova, com o levantamento e a preparação dos ambientes concluídos entre 24/11 e 02/12.",
+    "<b>Transição de diretoria:</b> o relatório de transição ainda não foi entregue; a passagem de contexto ao Thiago, com a equipe, está marcada para 15/12."
+  ],
+  "proxima": [
+    "<b>Sistema interno:</b> virada em produção da nova versão e carga inicial dos associados dos últimos 90 dias.",
+    "<b>Integração de Brasília:</b> fechar com o fornecedor a rota que mantém os cadastros atualizados sozinhos.",
+    "<b>Portal interno (Intranet):</b> teste final do time e publicação, após o recesso.",
+    "<b>Máquinas:</b> atualizar as cinco máquinas com as memórias (a partir de 10/12) e preparar os quatro laptops novos.",
+    "<b>Certificados:</b> refinar a plataforma e passar a operação aos analistas das áreas.",
+    "<b>Equipamento próprio (BYOD):</b> aplicar os ajustes da Diretoria e levar à aprovação.",
+    "<b>Organização interna:</b> padronizar os quadros de trabalho no Jira, concluir a faxina de configuração do Service Desk e avançar a matriz da transição de diretoria.",
+    "<b>Organização da casa:</b> além de fechar o backlog de 2026, a sprint é dedicada a arrumar a casa, resolvendo pendências de processo e de estrutura para começar o ano sem herança.",
+    "<b>Conecta:</b> novo acompanhamento de adesão com as regionais na sexta, 11/12."
+  ],
+  "contexto": "A S24 concluiu 77 entregas, contra 38 na S23, pelo mesmo critério. Além dessas, a migração dos três sites do Lift gerou 107 itens de verificação, contados à parte, como uma frente só, para não distorcer a comparação. O esforço se concentrou em duas frentes profundas, a migração do sistema interno e a integração de Brasília, que exigem muito teste e aparecem pouco como volume.",
+  "sdesk": "O Service Desk é o canal onde as áreas pedem suporte à TI. Na quinzena entraram 17 chamados e foram resolvidos 11, contra 19 e 20 na quinzena anterior. A demanda se manteve estável e o que mudou foi a saída: a fila aberta subiu para 19 chamados. Isso não é falta de capacidade. Dez desses chamados estão parados por dependência externa, cinco aguardando fornecedor e cinco aguardando retorno de quem abriu, e nesses casos o prazo fica pausado enquanto a dependência não se resolve. A maior parte é pedido de equipamento e se resolve com a entrega de dezembro."
+};
+
+const BOAS_VINDAS='<div class="rs-welcome">'
+  +'<h4>Bem-vindo, Thiago 👋</h4>'
+  +'<p>Este é o painel de fechamento de sprint da TI. A cada duas semanas ele registra o que a área entregou, o que ficou pelo caminho e por quê.</p>'
+  +'<p>Esta primeira aba responde o essencial numa leitura só: <b>o que andou</b>, <b>o que precisa da sua atenção</b> e <b>o que entra na próxima sprint</b>. As abas ao lado abrem o detalhe quando você quiser descer: entregas por frente, comparação entre sprints, distribuição por função, cronograma e os chamados de suporte um a um.</p>'
+  +'<p>O relatório executivo que chega por e-mail é autossuficiente, então este painel é consulta e nunca pré-requisito de leitura. Se algo aqui faltar ou sobrar para o seu acompanhamento, me diga que ajustamos no próximo ciclo.</p>'
+  +'</div>';
+
+const PROJ_NOTA={
+  "FSYNC": "Nova versão do sistema interno de associados: 596 testes do uso real, sem falha. Falta a virada em produção e a carga inicial, na S25.",
+  "SISFENAS": "Integração de Brasília: desde 02/12 o sistema busca os dados da regional três vezes por dia, por um endereço brasileiro fixo. A rota de atualização depende do fornecedor.",
+  "CONECTA": "Acessos de Rio de Janeiro, Recife e Curitiba criados e acesso dos diretores executivos liberado em 25/11. A carga inicial de Brasília segue em dependência externa.",
+  "PORTAL": "Redesenho da Intranet pronto em ambiente de teste; publicação após o recesso.",
+  "PROC": "Conecta Tira Dúvidas configurado em 07/12, contato com as regionais e organização da transição de diretoria. A política de equipamento próprio aguarda os ajustes da Diretoria.",
+  "TECH": "Máquinas aprovadas em 24/11: quatro trocas e cinco ampliações de memória, com R$ 21.096,28 nos equipamentos novos e R$ 2.495,68 de economia. Memórias em 10/12 e equipamentos em 15/12.",
+  "CVM": "Checklist de migração e publicação dos sites Nexus, Leap e Sandbox: o mesmo roteiro de verificação repetido para cada site.",
+  "QSENTINEL": "Preparação concluída pela TI. A demonstração de 07/12 não aconteceu; nova data sugerida para 09/12, das 10h às 11h30.",
+  "CERTI": "Refinamento da plataforma de Certificados e passagem da operação às áreas, na S25.",
+  "FENASBR": "Ajustes da página dos 60 anos e versão ampliada aguardando retorno. O checklist de publicação da versão ampliada (64 itens) ainda não começou e fica fora deste painel.",
+  "STRAPI": "Estruturação do conteúdo do Lift no gestor de conteúdo dos sites, em andamento."
+};
+const PROJ_ORDER=["PROC","FSYNC","CONECTA","PORTAL","TECH","ANALYTICS","CVM","STRAPI","CERTI","ENG","FENASBR","QSENTINEL","FENASIO","LIFT","ETI","FENASHUB","SISFENAS","SRR","FIA","DOCS","GEP","SYNCOOP","FAUTH"];
+const CATS=["Operacional / Interno","Produtos","Conteúdo / Sites"];
+
+// sla / sla1a = veredito de cada chamado na regua global do JSM, lido de
+// customfield_10610 (resolucao) e customfield_10577 (1a resposta) em 07/12/2026:
+// 'no prazo' | 'estouro' (meta vencida, concluido ou nao) | 'em curso'.
+// trilha = request type do JSM. Alimenta todos os KPIs de SLA do painel SDesk.
+const SDESK_ISSUES=[
+  {"key": "SDESK-445", "status": "Concluído", "area": "Comunicação / Sites", "trilha": "Solicitação de TI", "sla": "no prazo", "sla1a": "no prazo", "summary": "Comunicado: banner no site", "aberto": "2026-12-04", "resolvido": "2026-12-04"},
+  {"key": "SDESK-433", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "estouro", "sla1a": "no prazo", "summary": "Atualização das máquinas do setor", "aberto": "2026-11-25", "resolvido": "2026-12-03"},
+  {"key": "SDESK-441", "status": "Concluído", "area": "Sistemas", "trilha": "Solicitação de TI", "sla": "no prazo", "sla1a": "estouro", "summary": "Acesso administrativo no Fenasbac ID", "aberto": "2026-12-01", "resolvido": "2026-12-03"},
+  {"key": "SDESK-438", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "estouro", "sla1a": "estouro", "summary": "Portabilidade de chip de celular para eSIM", "aberto": "2026-11-27", "resolvido": "2026-12-03"},
+  {"key": "SDESK-437", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "estouro", "sla1a": "no prazo", "summary": "Empréstimo de webcam", "aberto": "2026-11-26", "resolvido": "2026-12-02"},
+  {"key": "SDESK-434", "status": "Concluído", "area": "Comunicação / Sites", "trilha": "Solicitação – Comunicação Digital", "sla": "no prazo", "sla1a": "no prazo", "summary": "Redirecionamento do menu do Nexus", "aberto": "2026-11-25", "resolvido": "2026-12-02"},
+  {"key": "SDESK-436", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "estouro", "sla1a": "no prazo", "summary": "Sem acesso às impressoras", "aberto": "2026-11-25", "resolvido": "2026-12-01"},
+  {"key": "SDESK-440", "status": "Concluído", "area": "Sistemas", "trilha": "Solicitação de TI", "sla": "no prazo", "sla1a": "no prazo", "summary": "Problema na emissão de extrato do Newcon", "aberto": "2026-12-01", "resolvido": "2026-12-01"},
+  {"key": "SDESK-439", "status": "Concluído", "area": "Comunicação / Sites", "trilha": "Solicitação de TI", "sla": "no prazo", "sla1a": "no prazo", "summary": "Banner no site", "aberto": "2026-11-27", "resolvido": "2026-11-27"},
+  {"key": "SDESK-363", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "estouro", "sla1a": "no prazo", "summary": "Criar um ramal e instalar telefone na Secretaria", "aberto": "2026-10-07", "resolvido": "2026-11-25"},
+  {"key": "SDESK-430", "status": "Concluído", "area": "TI Interno / Infra", "trilha": "Solicitação de TI", "sla": "no prazo", "sla1a": "no prazo", "summary": "Abrir a pasta do scanner da Secretaria", "aberto": "2026-11-23", "resolvido": "2026-11-24"}
+];
+
+// metas da regua global do JSM (goalDuration de customfield_10577/10610)
+const TRILHA_META={
+  "Solicitação de TI":"4h / 24h",
+  "Comunicação Digital":"4h / 56h",
+  "Solicitação – Comunicação Digital":"4h / 56h",
+  "Reportar incidente":"4h / 24h",
+  "Desligamento":"4h / 80h",
+  "Integração":"4h / 80h",
+};
+
+const STATUS_COLOR={'DEPENDÊNCIA EXTERNA':'#D29922','Concluído (ciclo anterior)':'#1F6F43','Concluído':'#2EA043','Concluída':'#2EA043','Itens concluídos':'#2EA043','Em andamento':'#0225EB','Fazendo':'#0225EB','Em análise':'#D29922','Aguardando Cliente':'#D29922','Tarefas pendentes':'#484F58','Itens Pendentes':'#484F58','A fazer':'#484F58','Pendente':'#484F58','default':'#484F58'};
+function isDone(s){return s==='Concluído'||s==='Concluída'||s==='Itens concluídos';}
+function isProg(s){return s==='Em andamento'||s==='Fazendo'||s==='Aguardando Cliente'||s==='DEPENDÊNCIA EXTERNA';}
+function dotColor(s){return STATUS_COLOR[s]||STATUS_COLOR.default;}
+
+function showTab(t){
+  ['resumo','projetos','evolucao','time','gantt','sdesk'].forEach((id,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',id===t);
+    document.getElementById('panel-'+id).classList.toggle('active',id===t);
+  });
+  if(t==='evolucao')setTimeout(buildEvolucao,50);
+  if(t==='time')setTimeout(buildTeam,50);
+  if(t==='gantt')setTimeout(scrollToToday,80);
+}
+
+// projStats
+const projStats={};
+ISSUES.forEach(i=>{
+  if(!projStats[i.project])projStats[i.project]={done:0,prog:0,pend:0,total:0,issues:[]};
+  const p=projStats[i.project]; p.total++; p.issues.push(i);
+  if(isDone(i.status))p.done++;
+  else if(isProg(i.status))p.prog++;
+  else p.pend++;
+});
+
+// BUILD PROJECTS
+function buildProjects(){
+  const view=document.getElementById('proj-view');if(!view)return;
+  CATS.forEach(cat=>{
+    const projs=PROJ_ORDER.filter(p=>PROJ_META[p]&&PROJ_META[p].cat===cat&&projStats[p]);
+    if(!projs.length)return;
+    const grp=document.createElement('div');grp.className='cat-group';
+    grp.innerHTML=`<div class="cat-title">${cat}<span class="cat-count">${projs.length}</span></div>`;
+    const grid=document.createElement('div');grid.className='proj-grid';
+    projs.forEach(key=>{
+      const meta=PROJ_META[key]||{name:key,color:'#8B949E'};
+      const st=projStats[key]||{done:0,prog:0,pend:0,total:0};
+      const taxa=st.total?Math.round(st.done/st.total*100):0;
+      const card=document.createElement('div');card.className='proj-card';
+      card.innerHTML=`<div style="position:absolute;top:0;left:0;right:0;height:3px;background:${meta.color};border-radius:3px 3px 0 0;"></div>
+        <div class="proj-key" style="color:${meta.color}">${key}</div>
+        <div class="proj-name">${meta.name}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;">
+          ${st.done?`<span class="pchip" data-f="done" title="Ver os ${st.done} concluídos" style="background:rgba(46,160,67,.15);color:#2EA043;">${st.done} ✓</span>`:''}
+          ${st.prog?`<span class="pchip" data-f="prog" title="Ver os ${st.prog} em andamento" style="background:rgba(2,37,235,.15);color:#6699FF;">${st.prog} ↻</span>`:''}
+          ${st.pend?`<span class="pchip" data-f="pend" title="Ver os ${st.pend} que atravessam para a ${SPRINT_NOVA.id}" style="background:rgba(72,72,88,.25);color:#8B949E;">${st.pend} ⏸</span>`:''}
+        </div>
+        <div style="font-size:12px;color:#484F58;margin-top:4px;">${st.total} issues · ${taxa}%</div>`;
+      // o cartao inteiro abre tudo; cada numero abre so o seu grupo
+      card.onclick=()=>openPanel(key);
+      card.querySelectorAll('.pchip').forEach(ch=>{
+        ch.onclick=e=>{e.stopPropagation();openPanel(key,ch.dataset.f);};
+      });
+      grid.appendChild(card);
+    });
+    grp.appendChild(grid);view.appendChild(grp);
+  });
+}
+
+// TEAM
+// Nota por papel: contexto que os cards da sprint nao mostram. Reescrever a
+// cada virada — e prosa, nao se recalcula sozinha (ver checklist da virada).
+const MEMBER_NOTA={
+  "Desenvolvimento": "Nova versão do sistema interno, rotina de Brasília em produção desde 02/12 e acessos do Conecta.",
+  "Conteúdo": "Checklists de migração e publicação dos sites Nexus, Leap e Sandbox e a versão ampliada da página dos 60 anos.",
+  "Coordenação": "Conecta nas regionais, Conecta Tira Dúvidas, aprovação das máquinas e organização da transição de diretoria.",
+  "Infra / Suporte N1": "Intranet pronta em ambiente de teste, compra e atualização das máquinas, rotina do PGAFI e o suporte do Service Desk.",
+  "Tech Lead": "Preparação do piloto Q.Sentinel; os testes aguardam a demonstração do fornecedor."
+};
+
+const MEMBERS=[
+  {id:"Coordenação",role:"Coordenação de TI",color:"#0225EB",initials:"CT"},
+  {id:"Tech Lead",role:"Tech Lead",color:"#D29922",initials:"TL"},
+  {id:"Desenvolvimento",role:"Dev Full-Stack",color:"#2EA043",initials:"DF"},
+  {id:"Conteúdo",role:"Conteúdo / Front",color:"#8957E5",initials:"CF"},
+  {id:"Infra / Suporte N1",role:"Infra e Suporte",color:"#484F58",initials:"IS"},
+];
+function buildTeam(){
+  const view=document.getElementById('team-view');if(!view||view.children.length)return;
+  const grid=document.createElement('div');grid.className='team-grid';
+  MEMBERS.forEach(m=>{
+    const issues=ISSUES.filter(i=>i.assignee===m.id);
+    const done=issues.filter(i=>isDone(i.status));
+    const open=issues.filter(i=>!isDone(i.status));
+    const taxa=issues.length?Math.round(done.length/issues.length*100):0;
+    const card=document.createElement('div');card.className='member-card';
+    card.innerHTML=`<div class="member-hdr">
+        <div class="member-av" style="background:${m.color}">${m.initials}</div>
+        <div><div class="member-name">${m.id}</div><div class="member-role">${m.role}</div></div>
+      </div>
+      <div class="member-stats">
+        <div class="mstat"><div class="mstat-val" style="color:#2EA043">${done.length}</div><div class="mstat-label">Concluídos</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:#484F58">${open.length}</div><div class="mstat-label">Carry-over</div></div>
+        <div class="mstat"><div class="mstat-val" style="color:${taxa>=60?'#2EA043':taxa>=30?'#D29922':'#F85149'}">${taxa}%</div><div class="mstat-label">Taxa</div></div>
+      </div>
+      <div class="m-bar-wrap"><div class="m-bar-track"><div class="m-bar-fill" style="width:${taxa}%;background:${taxa>=60?'#2EA043':taxa>=30?'#D29922':'#F85149'}"></div></div></div>
+      <div class="member-issues">${issues.map(i=>`<div class="m-issue">
+        <div class="m-dot" style="background:${dotColor(i.status)}"></div>
+        <div class="m-key">${i.key}</div>
+        <div class="m-sum" title="${i.summary}">${i.summary}</div>
+      </div>`).join('')+(MEMBER_NOTA[m.id]?`<div class="m-issue"><div class="m-sum" style="color:#AEB8CC;white-space:normal;line-height:1.5">${MEMBER_NOTA[m.id]}</div></div>`:'')}</div>`;
+    grid.appendChild(card);
+  });
+  view.appendChild(grid);
+}
+
+// SDESK — cartoes de SLA por trilha, gerados dos vereditos gravados em
+// SDESK_ISSUES. Antes eram HTML fixo, e foi assim que os numeros da S18
+// sobreviveram a virada de sprint.
+const TRILHA_NOTA={
+  "Solicitação de TI": "Dez dos onze chamados resolvidos. Cinco fecharam fora da meta de resolução de 24h, quase todos à espera de equipamento ou de terceiro: atualização das máquinas do setor, portabilidade do chip para eSIM, empréstimo de webcam, acesso às impressoras e o ramal da Secretaria, aberto em 07/10. As duas primeiras respostas fora do prazo foram o acesso administrativo no Fenasbac ID e a portabilidade do chip.",
+  "Reportar incidente": "Sem incidentes resolvidos nesta trilha na S24.",
+  "Solicitação – Comunicação Digital": "Um chamado, o redirecionamento do menu do Nexus, resolvido dentro da meta de 56h.",
+  "Comunicação Digital": "Sem chamados nesta trilha na S24.",
+  "Desligamento": "Sem chamados nesta trilha na S24.",
+  "Integração": "Sem chamados nesta trilha na S24."
+};
+
+function buildTrilhas(){
+  const host=document.getElementById('sdesk-trilha-cards');
+  if(!host)return;
+  const nomes=[...new Set(SDESK_ISSUES.map(i=>i.trilha))]
+    .sort((a,b)=>SDESK_ISSUES.filter(i=>i.trilha===b).length-SDESK_ISSUES.filter(i=>i.trilha===a).length||a.localeCompare(b));
+  host.innerHTML=nomes.map(t=>{
+    const lista=SDESK_ISSUES.filter(i=>i.trilha===t);
+    const r=slaIndice(lista,'sla'), p=slaIndice(lista,'sla1a');
+    const ec=lista.filter(i=>i.sla==='em curso').length;
+    const cor=r?slaCor(r.pct):'#8B94A7';
+    const detalhe=[lista.length+(lista.length>1?' recebidos':' recebido')]
+      .concat(r&&r.np?[r.np+' no prazo']:[])
+      .concat(r&&r.es?[r.es+(r.es>1?' estouros':' estouro')]:[])
+      .concat(ec?[ec+' em curso']:[])
+      .concat(p?['1ª resposta '+p.pct+'%']:[]).join(' · ');
+    // uma linha por tipo: nome, barra, indice e o detalhe. A prosa de cada
+    // trilha vira o title — informacao de apoio, nao bloco de leitura.
+    return '<div title="'+(TRILHA_NOTA[t]||'').replace(/"/g,'&quot;')+'" style="background:var(--bg2);border:1px solid var(--bord);border-left:3px solid '+cor+';border-radius:6px;padding:9px 13px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">'
+      +'<div style="font-size:14.4px;font-weight:700;color:var(--text);min-width:180px;flex:1;">'+t
+      +' <span style="font-size:12px;color:var(--muted);font-weight:400;">meta '+(TRILHA_META[t]||'—')+'</span></div>'
+      +'<div style="width:90px;height:6px;background:var(--bg3);border-radius:3px;overflow:hidden;flex-shrink:0;">'
+      +'<div style="height:100%;width:'+(r?r.pct:0)+'%;background:'+cor+';border-radius:3px;"></div></div>'
+      +'<div style="font-family:var(--mono);font-weight:700;font-size:18px;color:'+cor+';width:52px;text-align:right;flex-shrink:0;">'
+      +(r?r.pct+'%':'—')+'</div>'
+      +'<div style="font-size:12.6px;color:var(--muted);min-width:230px;flex:1;text-align:right;">'+detalhe+'</div>'
+      +'</div>';
+  }).join('');
+
+  const tot=document.getElementById('sdesk-trilha-total');
+  if(tot){
+    const r=slaIndice(SDESK_ISSUES,'sla'), p=slaIndice(SDESK_ISSUES,'sla1a');
+    const ec=SDESK_ISSUES.filter(i=>i.sla==='em curso').length;
+    tot.innerHTML='Total: <b>'+r.pct+'%</b> das resoluções ('+r.np+' de '+(r.np+r.es)+' com veredito) e <b>'+p.pct
+      +'%</b> das primeiras respostas ('+p.np+' de '+(p.np+p.es)+') dentro do SLA. Lido da régua global do JSM. '
+      +'Os '+ec+' chamados ainda em curso ficam fora do índice de resolução. Abaixo, os chamados por área.';
+  }
+}
+
+// SDESK — a aba responde, nesta ordem: o suporte e gargalo? de onde vem a
+// demanda? que tipo de demanda e? quanto tempo leva? Os chamados um a um ficam
+// recolhidos no fim, para consulta.
+function diasAte(i){
+  if(!i.resolvido)return null;
+  return Math.round((pd(i.resolvido)-pd(i.aberto))/86400000);
+}
+// Fila do Service Desk no fechamento da S24, conforme o relatorio executivo de 07/12/2026.
+const SDESK_FILA={entraram:17,entraramAnt:19,abertos:19,dependencia:10,fornecedor:5,solicitante:5};
+function buildSdeskTopo(){
+  const n=SDESK_ISSUES.length;
+  const r=slaIndice(SDESK_ISSUES,'sla'), p=slaIndice(SDESK_ISSUES,'sla1a');
+  const abertos=SDESK_ISSUES.filter(i=>!isDone(i.status));
+  const res=SDESK_ISSUES.map(diasAte).filter(d=>d!==null).sort((a,b)=>a-b);
+  const mediana=res.length?res[Math.floor(res.length/2)]:null;
+  const ateUmDia=res.filter(d=>d<=1).length;
+  const prev=SPRINT_HISTORY[SPRINT_HISTORY.length-1];
+  const dVol=n-(prev?prev.sdesk:n);
+
+  const ks=document.getElementById('sd-kpis');
+  if(ks)ks.innerHTML=[
+    {v:n,l:'Chamados resolvidos',s:prev.sdeskDone+' na '+prev.id+' · '+SDESK_FILA.entraram+' entraram na quinzena',c:''},
+    {v:Math.round(ateUmDia/res.length*100)+'%',l:'Resolvidos em até 1 dia',s:ateUmDia+' de '+res.length+' · mediana '+mediana+'d',c:'ok'},
+    {v:(r?r.pct+'%':'—'),l:'Dentro do SLA',s:r.np+' no prazo · '+r.es+' estouro'+(r.es>1?'s':''),c:r.pct>=85?'ok':'warn'},
+    {v:SDESK_FILA.abertos,l:'Fila aberta no fechamento',s:SDESK_FILA.dependencia+' com dependência externa (prazo pausado)',c:'warn'},
+  ].map(k=>'<div class="kpi '+k.c+'"><div class="kpi-val">'+k.v+'</div><div class="kpi-label">'+k.l
+    +'</div><div style="font-size:12px;color:var(--muted);margin-top:3px;">'+k.s+'</div></div>').join('');
+
+  const topo=document.getElementById('sdesk-topo');
+  const inc=SDESK_ISSUES.filter(i=>i.trilha==='Reportar incidente').length;
+  if(topo)topo.innerHTML='<div style="background:var(--bg2);border:1px solid var(--bord);border-left:3px solid var(--cyan);border-radius:8px;padding:16px 18px;">'
+    +'<div style="font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px;">Service Desk: leitura estratégica</div>'
+    +'<div style="font-size:15.6px;line-height:1.6;color:#C0C8D4;">'+RESUMO.sdesk+'</div>'
+    +'<div style="font-size:15.6px;line-height:1.6;color:#C0C8D4;margin-top:8px;">'
+    +'Dos <b style="color:var(--text)">'+n+' chamados resolvidos</b>, '
+    +'<b style="color:var(--text)">'+ateUmDia+'</b> fecharam no mesmo dia ou no dia seguinte. A primeira resposta saiu no prazo em <b style="color:var(--text)">'+p.np+' dos '+n+'</b> e a resolução em <b style="color:var(--text)">'+r.np+'</b>. '
+    +'Nenhum foi incidente: todos eram pedidos planejáveis.</div>'
+    +'<div style="font-size:13.2px;color:#C0C8D4;margin-top:10px;border-left:2px solid var(--cyan);padding-left:10px;line-height:1.6;">'
+    +'→ A demanda ficou estável e a fila subiu por dependência externa, não por falta de capacidade: '+SDESK_FILA.fornecedor+' chamados aguardam fornecedor e '+SDESK_FILA.solicitante+' aguardam retorno de quem abriu. '
+    +'Os estouros de resolução vieram de pedidos que dependiam de equipamento; a entrega de dezembro destrava a maior parte.</div>'
+    +'</div>';
+}
+function buildSdeskCortes(){
+  const box=document.getElementById('sdesk-cortes');if(!box)return;
+  const n=SDESK_ISSUES.length;
+  const barras=(titulo,sub,pares,cor)=>{
+    const max=Math.max.apply(null,pares.map(x=>x[1]));
+    return '<div style="background:var(--bg2);border:1px solid var(--bord);border-radius:8px;padding:16px;">'
+      +'<div style="font-size:15.6px;font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;">'+titulo+'</div>'
+      +'<div style="font-size:13.2px;color:var(--muted);margin:5px 0 12px;">'+sub+'</div>'
+      +pares.map(([lbl,v])=>'<div style="display:flex;align-items:center;gap:9px;margin-bottom:7px;">'
+        +'<div style="width:112px;font-size:12.6px;line-height:1.3;color:#C0C8D4;text-align:right;flex-shrink:0;">'+lbl+'</div>'
+        +'<div style="flex:1;background:var(--bg3);border-radius:3px;height:16px;overflow:hidden;">'
+        +'<div style="height:100%;width:'+Math.round(v/max*100)+'%;background:'+cor+';opacity:.7;border-radius:3px;"></div></div>'
+        +'<div style="width:62px;text-align:right;font-size:13.2px;color:var(--muted);font-variant-numeric:tabular-nums;flex-shrink:0;white-space:nowrap;">'
+        +v+' <span style="color:#484F58;">'+Math.round(v/n*100)+'%</span></div></div>').join('')
+      +'</div>';
+  };
+  const porArea=[...new Set(SDESK_ISSUES.map(i=>i.area))]
+    .map(a=>[a,SDESK_ISSUES.filter(i=>i.area===a).length]).sort((x,y)=>y[1]-x[1]);
+  const porTipo=[...new Set(SDESK_ISSUES.map(i=>i.trilha))]
+    .map(t=>[t.replace('Solicitação – ','').replace('Reportar incidente','Incidente'),SDESK_ISSUES.filter(i=>i.trilha===t).length])
+    .sort((x,y)=>y[1]-x[1]);
+  const faixas=[['No mesmo dia',0,0],['1 a 2 dias',1,2],['3 a 5 dias',3,5],['Mais de 5 dias',6,999]]
+    .map(([l,a,b])=>[l,SDESK_ISSUES.map(diasAte).filter(d=>d!==null&&d>=a&&d<=b).length]).filter(x=>x[1]);
+  box.innerHTML='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px;">'
+    +barras('De onde vem a demanda','Área que abriu o chamado. Concentração mostra onde vale atacar a causa.',porArea,'#02FFFF')
+    +barras('Que tipo de demanda','Incidente é falha que já parou alguém; solicitação é pedido planejável.',porTipo,'#8957E5')
+    +barras('Quanto tempo até resolver','Dias corridos entre abertura e resolução, dos '+SDESK_ISSUES.filter(i=>i.resolvido).length+' já fechados.',faixas,'#2EA043')
+    +'</div>';
+}
+function buildSdesk(){
+  buildSdeskTopo();
+  buildSdeskCortes();
+  buildTrilhas();
+  const container=document.getElementById('sdesk-areas');
+  if(!container)return;
+  // áreas derivadas de SDESK_ISSUES — nada de lista fixa que descola dos dados
+  const AREAS=[...new Set(SDESK_ISSUES.map(i=>i.area))].map(id=>{
+    const issues=SDESK_ISSUES.filter(i=>i.area===id);
+    const nDone=issues.filter(i=>isDone(i.status)).length;
+    const pct=Math.round(nDone/issues.length*100);
+    return {id,meta:nDone+'/'+issues.length+' · '+pct+'%',pct};
+  }).sort((a,b)=>b.pct-a.pct||a.id.localeCompare(b.id));
+  AREAS.forEach(area=>{
+    const issues=SDESK_ISSUES.filter(i=>i.area===area.id);
+    const done=issues.filter(i=>isDone(i.status));
+    const open=issues.filter(i=>!isDone(i.status));
+    const pct=area.pct;
+    const barColor=pct===100?'#2EA043':pct>=60?'#D29922':'#F85149';
+
+    const wrap=document.createElement('div');
+    wrap.style.cssText='background:var(--bg2);border:1px solid var(--bord);border-radius:8px;overflow:hidden;';
+
+    // header da área
+    const hdr=document.createElement('div');
+    hdr.style.cssText='padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bord);cursor:pointer;';
+    hdr.innerHTML=`
+      <div style="width:8px;height:8px;border-radius:50%;background:${barColor};flex-shrink:0;"></div>
+      <div style="font-size:14.4px;font-weight:700;color:var(--text);flex:1;">${area.id}</div>
+      <div style="font-size:13.2px;color:${barColor};font-weight:700;font-family:var(--mono);">${area.meta}</div>
+      <div style="width:80px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;flex-shrink:0;">
+        <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;"></div>
+      </div>
+      <span style="font-size:12px;color:var(--muted);margin-left:4px;" class="area-toggle">▼</span>`;
+
+    // body
+    const body=document.createElement('div');
+    body.style.cssText='padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;';body.className='sdesk-area-body';
+
+    function issueRow(i){
+      // o veredito vale tambem para chamado aberto: estouro em aberto continua estouro
+      const selo={'estouro':['#F85149','#fff','estouro ⚠'],'no prazo':['#2EA043','#fff','no prazo'],'em curso':['#30363D','#C0C8D4','em curso']}[i.sla];
+      const sla=selo?`<span style="background:${selo[0]};color:${selo[1]};font-size:10.8px;padding:1px 5px;border-radius:8px;font-weight:700;margin-left:3px;">${selo[2]}</span>`:'';
+      const dot=isDone(i.status)?'#2EA043':i.status==='Em andamento'?'#0225EB':'#484F58';
+      return`<div class="dp-issue" style="opacity:${isDone(i.status)?1:.65};">
+        <div class="dp-dot" style="background:${dot}"></div>
+        <div class="dp-key">${i.key}${sla}</div>
+        <div class="dp-sum">${i.summary}</div>
+      </div>`;
+    }
+
+    // colunas: concluídos | pendentes
+    const colDone=document.createElement('div');
+    if(done.length){
+      colDone.innerHTML=`<div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:4px 6px 6px;border-bottom:1px solid var(--bord);margin-bottom:4px;">✅ ${done.length} resolvidos</div>`+done.map(issueRow).join('');
+    }
+    const colOpen=document.createElement('div');
+    if(open.length){
+      colOpen.innerHTML=`<div style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;padding:4px 6px 6px;border-bottom:1px solid var(--bord);margin-bottom:4px;">⏳ ${open.length} pendentes</div>`+open.map(issueRow).join('');
+    } else {
+      colOpen.innerHTML='<div style="font-size:13.2px;color:var(--gray);font-style:italic;padding:8px 6px;">Sem pendências</div>';
+    }
+
+    body.appendChild(colDone);
+    body.appendChild(colOpen);
+
+    // toggle
+    let expanded=true;
+    hdr.onclick=()=>{
+      expanded=!expanded;
+      body.style.display=expanded?'grid':'none';
+      hdr.querySelector('.area-toggle').textContent=expanded?'▼':'▶';
+    };
+
+    wrap.appendChild(hdr);
+    wrap.appendChild(body);
+    container.appendChild(wrap);
+  });
+}
+
+// DETAIL PANEL
+function openPanel(proj,foco){
+  const st=projStats[proj];if(!st)return;
+  const meta=PROJ_META[proj]||{name:proj,color:'#8B949E'};
+  abrirPainel({titulo:proj+' — '+(meta.name||''),cor:meta.color||'#02FFFF',
+    sub:st.total+' issues',nota:PROJ_NOTA[proj]||'',issues:st.issues,foco:foco,
+    porFrente:false});
+}
+// a sprint inteira no mesmo painel: e o que os numeros do Resumo abrem
+function openPanelSprint(foco){
+  abrirPainel({titulo:'Sprint '+SPRINT_ATUAL.id,cor:'#02FFFF',
+    sub:ISSUES.length+' issues no escopo da sprint · '+SPRINT_ATUAL.periodo,
+    nota:'Todo o escopo da '+SPRINT_ATUAL.id+', somando as '+new Set(ISSUES.map(i=>i.project)).size
+      +' frentes. Cada linha traz a frente à esquerda. Para ver uma frente isolada, clique no cartão dela na aba Projetos.',
+    issues:ISSUES,foco:foco,porFrente:true});
+}
+function abrirPainel(o){
+  const panel=document.getElementById('detail-panel');if(!panel)return;
+  const done=o.issues.filter(i=>isDone(i.status));
+  const prog=o.issues.filter(i=>!isDone(i.status)&&isProg(i.status));
+  const pend=o.issues.filter(i=>!isDone(i.status)&&!isProg(i.status));
+  const open=prog.concat(pend);
+  const st={issues:o.issues,total:o.issues.length};
+  const foco=o.foco;
+  document.getElementById('dp-proj-name').textContent=o.titulo;
+  document.getElementById('dp-proj-name').style.color=o.cor;
+  document.getElementById('dp-proj-sub').textContent=o.sub;
+  const nota=document.getElementById('dp-proj-nota');
+  if(nota){nota.innerHTML=o.nota||'';nota.style.display=o.nota?'block':'none';}
+  document.getElementById('dp-kpis').innerHTML=`
+    <div class="dp-kpi"><div class="dp-kpi-val" style="color:#2EA043">${done.length}</div><div class="dp-kpi-label">Concluídos</div></div>
+    <div class="dp-kpi"><div class="dp-kpi-val" style="color:#484F58">${open.length}</div><div class="dp-kpi-label">Carry-over</div></div>`;
+
+  // filtro: 'all' | 'done' | 'prog' | 'pend'
+  const grupos=[['all','Todos',st.issues.length],['done','Concluídos',done.length],
+                ['open','Carry-over',open.length],
+                ['prog','Em andamento',prog.length],['pend','Atravessam',pend.length]];
+  const ft=document.getElementById('dp-filt');
+  function aplica(f){
+    rl('dp-done-list','dp-done-sec',(f==='all'||f==='done')?done:[]);
+    rl('dp-prog-list','dp-prog-sec',(f==='all'||f==='prog'||f==='open')?prog:[]);
+    rl('dp-pend-list','dp-pend-sec',(f==='all'||f==='pend'||f==='open')?pend:[]);
+    if(ft)ft.querySelectorAll('.dp-fbtn').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+  }
+  if(ft){
+    ft.innerHTML=grupos.filter(g=>g[2]||g[0]==='all')
+      .map(g=>'<button class="dp-fbtn" data-f="'+g[0]+'">'+g[1]+' <b>'+g[2]+'</b></button>').join('');
+    ft.querySelectorAll('.dp-fbtn').forEach(b=>b.onclick=()=>aplica(b.dataset.f));
+  }
+  function rl(cid,sid,list){
+    const sec=document.getElementById(sid);const el=document.getElementById(cid);if(!sec||!el)return;
+    if(!list.length){sec.style.display='none';el.innerHTML='';return;}
+    sec.style.display='block';
+    el.innerHTML=list.map(i=>{
+      const pf=o.porFrente?`<span style="color:${(PROJ_META[i.project]||{}).color||'#8B949E'};font-weight:600;">${i.project}</span> `:'';
+      return `<div class="dp-issue"><div class="dp-dot" style="background:${dotColor(i.status)}"></div><div class="dp-key">${i.key}</div><div class="dp-sum">${pf}${i.summary}</div></div>`;
+    }).join('');
+  }
+  aplica(foco&&grupos.some(g=>g[0]===foco&&g[2])?foco:'all');
+  panel.classList.add('open');
+}
+function closePanel(){document.getElementById('detail-panel')?.classList.remove('open');}
+
+// TOOLTIP
+let _tt=null;
+function getTT(){if(!_tt)_tt=document.getElementById('g-tooltip');return _tt;}
+function showTT(e,issue){const t=getTT();if(!t)return;t.innerHTML=`<div style="font-family:var(--mono);font-size:12px;color:#8B949E;margin-bottom:3px">${issue.key}</div><div style="font-size:14.4px;font-weight:600;margin-bottom:4px;line-height:1.3">${issue.summary}</div><div style="color:#8B949E">${issue.status} · ${issue.assignee}</div>`;t.style.display='block';posTT(e);}
+function posTT(e){const t=getTT();if(!t)return;const x=e.clientX+14,y=e.clientY+14,w=t.offsetWidth||200,h=t.offsetHeight||60;t.style.left=(x+w>window.innerWidth?x-w-28:x)+'px';t.style.top=(y+h>window.innerHeight?y-h-28:y)+'px';}
+function hideTT(){const t=getTT();if(t)t.style.display='none';}
+
+// ===================== EVOLUÇÃO ENTRE SPRINTS =====================
+// Sprints encerradas: agregados extraidos dos dashboards das proprias sprints
+// (dashboard-s15/s16). A sprint corrente e calculada de ISSUES/SDESK_ISSUES.
+// Periodos conferidos no objeto Sprint do Jira (customfield_10020) em 27/10/2026:
+// S15 20/07-31/07 | S16 03/08-14/08 | S17 17/08-31/08 | S18 31/08-14/09
+// S19 14/09-28/09 | S20 28/09-12/10 | S21 13/10-26/10 | S22 26/10-09/11
+// ===================== DE ONDE VEM CADA NUMERO =====================
+// Contar "entregas" tem mais de uma resposta certa, e e dai que vem a
+// divergencia entre este painel e o relatorio executivo. Cada linha abaixo e
+// uma definicao fechada, com o JQL que a reproduz no Jira. Conferido em
+// 27/10/2026 — os numeros mudam se o Jira for relido depois, porque card segue
+// fechando.
+const BASE_OFICIAL='A';
+const BASES=[
+  {id:"A",nome:"Critério do relatório executivo",
+   oque:"Itens do objeto Sprint resolvidos dentro da janela da sprint (início ao fechamento no Jira), sem épicos e sem o checklist replicado do Lift.",
+   s20:"38",s21:"77",
+   jql:'sprint = 1554 AND issuetype != Epic AND project != LIFT AND resolutiondate >= "2026/11/23 16:35" AND resolutiondate <= "2026/12/07 18:30"',
+   onde:"Este painel inteiro e o relatório executivo."},
+  {id:"B",nome:"Checklist do Lift, contado à parte",
+   oque:"Itens de verificação da migração dos três sites do Lift, o mesmo roteiro repetido por site. Contados como uma frente só.",
+   s20:"—",s21:"107",
+   jql:'sprint = 1554 AND project = LIFT AND resolutiondate >= "2026/11/23 16:35" AND resolutiondate <= "2026/12/07 18:30"'},
+  {id:"C",nome:"Total bruto de registros",
+   oque:"A soma de A e B: tudo o que fechou na janela, sem épicos.",
+   s20:"—",s21:"184",
+   jql:'sprint = 1554 AND issuetype != Epic AND resolutiondate >= "2026/11/23 16:35" AND resolutiondate <= "2026/12/07 18:30"'},
+];
+const BASE_RELATORIO={s20:"38",s21:"77",alinhado:true};
+
+const SPRINT_HISTORY=[
+  {id:"S20",periodo:"28/09–12/10",issues:102,done:51,projetos:12,sdesk:21,sdeskDone:15,sdeskEstouro:5,porProjeto:{"PROC":[14,32],"PORTAL":[10,13],"CONECTA":[10,16],"TECH":[7,8],"FSYNC":[6,19],"STRAPI":[2,2],"FENASBR":[1,1],"CERTI":[1,1]}},
+  {id:"S21",periodo:"13/10–26/10",issues:55,done:20,projetos:8,sdesk:20,sdeskDone:18,sdeskEstouro:5,porProjeto:{"PROC":[7,22],"CONECTA":[7,16],"FENASBR":[3,3],"CERTI":[2,2],"ENG":[1,2]}},
+  {id:"S22",periodo:"26/10–08/11",issues:123,done:24,projetos:4,sdesk:19,sdeskDone:19,sdeskEstouro:4,porProjeto:{"CVM":[13,13],"CONECTA":[7,10],"TECH":[3,3],"PORTAL":[1,12]}},
+  // S23 recontada em 07/12/2026 no criterio do relatorio (sprint + janela, sem epicos, sem LIFT): 38.
+  {id:"S23",periodo:"09/11–23/11",issues:82,done:38,projetos:7,sdesk:20,sdeskDone:20,sdeskEstouro:4,porProjeto:{"FENASBR":[10,11],"PROC":[7,12],"SISFENAS":[8,8],"CONECTA":[6,8],"FAUTH":[4,4],"TECH":[2,2],"ENG":[1,1],"PORTAL":[0,4],"QSENTINEL":[0,2],"FSYNC":[0,1]}},
+];
+const SPRINT_ATUAL={id:"S24",periodo:"23/11–07/12"};
+// O objeto Sprint do Jira fecha a S22 em 09/11 (endDate 09/11T20:05Z).
+// O relatorio executivo da S21 publicou 08/11; aqui vale a data do Jira.
+const SPRINT_NOVA={id:"S25",periodo:"07/12–21/12"};
+
+// [concluídas, total] por frente
+function porProjetoDe(lista){
+  const o={};
+  lista.forEach(i=>{o[i.project]=o[i.project]||[0,0];o[i.project][1]++;if(isDone(i.status))o[i.project][0]++;});
+  return o;
+}
+function sprintCorrente(){
+  return {id:SPRINT_ATUAL.id,periodo:SPRINT_ATUAL.periodo,porProjeto:porProjetoDe(ISSUES),
+    issues:ISSUES.length,done:ISSUES.filter(i=>isDone(i.status)).length,
+    projetos:new Set(ISSUES.map(i=>i.project)).size,
+    sdesk:SDESK_ISSUES.length,sdeskDone:SDESK_ISSUES.filter(i=>isDone(i.status)).length,
+    sdeskEstouro:SDESK_ISSUES.filter(i=>i.sla==='estouro').length};
+}
+const SPRINTS=[...SPRINT_HISTORY,sprintCorrente()];
+
+// direcao: 'bom' = subir é bom, 'ruim' = subir é ruim, 'neutro' = sem juízo de valor
+const EVO_METRICS=[
+  {label:"Taxa de conclusão",get:s=>Math.round(s.done/s.issues*100),suf:"%",dsuf:" pontos",dir:"neutro"},
+  // 'neutro': itens fechados nao sao comparaveis entre sprints de tamanho de
+  // tarefa diferente. Pintar a queda de vermelho afirmava um juizo que o dado
+  // nao sustenta — a variacao fica, o veredito sai.
+  {label:"Entregas",         get:s=>s.done,                                        dir:"neutro"},
+  {label:"Escopo da sprint", get:s=>s.issues,                                       dir:"neutro"},
+  {label:"Carry-over",       get:s=>s.issues-s.done,                                dir:"ruim"},
+  {label:"SDesk resolvidos", get:s=>s.sdeskDone,                                    dir:"bom"},
+];
+
+const EVO_ACCENT="#02FFFF", EVO_MUTED="#8B949E";
+
+function sparkline(vals,titulos,ids){
+  const w=150,h=30,pad=5;
+  const min=Math.min(...vals),max=Math.max(...vals),rng=(max-min)||1;
+  const pts=vals.map((v,i)=>[pad+i*((w-2*pad)/(vals.length-1)),h-pad-((v-min)/rng)*(h-2*pad)]);
+  const line=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');
+  // os dois ultimos pontos sao os que a comparacao usa: o atual cheio no
+  // destaque, o anterior como anel — mesma serie, ponto de referencia.
+  const iCur=pts.length-1, iPrev=pts.length-2;
+  const dots=pts.map((p,i)=>{
+    const cur=i===iCur, prev=i===iPrev;
+    const pinta = cur  ? 'fill="'+EVO_ACCENT+'"'
+                : prev ? 'fill="var(--bg2)" stroke="'+EVO_ACCENT+'" stroke-width="1.6"'
+                :        'fill="'+EVO_MUTED+'"';
+    return '<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(cur||prev?3.5:2.5)+'" '+pinta+'><title>'+titulos[i]+'</title></circle>';
+  }).join('');
+  const svg='<svg class="evo-spark" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Tendência '+titulos.join(', ')+'">'
+    +'<polyline points="'+line+'" fill="none" stroke="'+EVO_MUTED+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>'+dots+'</svg>';
+  // nomear a sprint de cada ponto: sem isso a identidade so existe no hover
+  if(!ids) return svg;
+  const eixo=ids.map((id,i)=>{
+    const x=(pad+i*((w-2*pad)/(Math.max(1,ids.length-1))))/w*100;
+    const pos = i===0 ? 'left:0;' : (i===ids.length-1 ? 'right:0;' : 'left:'+x.toFixed(2)+'%;transform:translateX(-50%);');
+    return '<span class="'+(i>=ids.length-2?'cmp':'')+'" style="'+pos+'">'+id+'</span>';
+  }).join('');
+  return '<div class="evo-spark-wrap">'+svg+'<div class="evo-spark-eixo">'+eixo+'</div></div>';
+}
+
+// ---- leitura dos gráficos: texto montado a partir dos números, para não
+// ---- descolar dos dados quando a sprint virar ----
+function lista(a){return a.length<2?(a[0]||''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];}
+
+// ---- descrição dos dois gráficos da aba Projetos: explica o que cada um
+// ---- mede e como lê-lo, sem interpretar o resultado da sprint ----
+function descBox(paras,nota){
+  return '<div class="evo-obs-hd">Sobre este gráfico</div>'
+    +paras.map(t=>'<p>'+t+'</p>').join('')+'<p class="acao">'+nota+'</p>';
+}
+
+function descricaoStatus(){
+  const tot=ISSUES.length;
+  const nD=ISSUES.filter(i=>isDone(i.status)).length;
+  const nP=ISSUES.filter(i=>isProg(i.status)).length;
+  const nZ=tot-nD-nP;
+  const a='Classifica as <b>'+tot+'</b> issues do escopo da '+SPRINT_ATUAL.id+' ('+SPRINT_ATUAL.periodo+') '
+    +'em três estados, conforme o campo de status no board na data de extração: '
+    +'<b>concluídas</b> ('+nD+'), <b>em andamento</b> ('+nP+') e <b>pendentes</b> ('+nZ+' — as que ainda não foram iniciadas).';
+  const b='Cada fatia conta issues, não esforço: itens de tamanhos bem diferentes pesam igual na rosca. '
+    +'E o grupo de pendentes é heterogêneo — reúne tanto itens que seguem para a '+SPRINT_NOVA.id
+    +' quanto itens que entraram no board já perto do fim da sprint.';
+  return descBox([a,b],'→ É uma fotografia da situação no fechamento da '+SPRINT_ATUAL.id
+    +', não uma medida de ritmo. A comparação entre sprints está na aba Evolução.');
+}
+
+function descricaoProjetos(){
+  const comEntrega=PROJ_ORDER.filter(f=>projStats[f]&&projStats[f].done>0);
+  const semEntrega=PROJ_ORDER.filter(f=>projStats[f]&&!projStats[f].done);
+  const arr=comEntrega.map(f=>projStats[f].total);
+  const min=Math.min.apply(null,arr), max=Math.max.apply(null,arr);
+  const peq=arr.filter(t=>t<=3).length;
+  const a='Cada barra é a razão entre issues concluídas e issues totais daquela frente na '+SPRINT_ATUAL.id
+    +'; o par à direita mostra <b>concluídas/total</b>. As cores seguem faixas fixas: '
+    +'verde a partir de 60%, amarelo entre 30% e 59%, vermelho abaixo de 30%.';
+  const b='As '+arr.length+' frentes têm escopos de tamanhos bem diferentes — de <b>'+min+'</b> a <b>'+max+'</b> issues'
+    +(peq?', e <b>'+peq+'</b> delas têm até 3 issues':'')+'. '
+    +'Em frentes pequenas a porcentagem anda em saltos grandes: com 2 issues, cada uma vale 50 pontos percentuais, '
+    +'então 100% ali diz pouco.'
+    +(semEntrega.length?' Só aparecem as frentes que entregaram algo no período; '
+      +lista(semEntrega)+(semEntrega.length>1?' estão':' está')+' na sprint sem item fechado e '
+      +(semEntrega.length>1?'seguem':'segue')+' nos cartões abaixo e no Gantt.':'');
+  return descBox([a,b],'→ As barras não são comparáveis entre si sem olhar o volume ao lado: '
+    +'a porcentagem responde "quanto do escopo desta frente foi fechado", e não "qual frente rendeu mais".');
+}
+function obsBox(titulo,paras,acao){
+  return '<div class="evo-obs-hd">'+titulo+'</div>'+paras.map(t=>'<p>'+t+'</p>').join('')
+    +'<p class="acao">'+acao+'</p>';
+}
+
+function leituraIndicadores(cur,prev,serie){
+  const dEnt=cur.done-prev.done, dEsc=cur.issues-prev.issues;
+  const tx=s=>Math.round(s.done/s.issues*100), dTx=tx(cur)-tx(prev);
+  const pEnt=Math.round(dEnt/prev.done*100), pEsc=Math.round(dEsc/prev.issues*100);
+  const carry=s=>s.issues-s.done, cPct=Math.round(carry(cur)/cur.issues*100);
+  let seq=0;for(let i=serie.length-1;i>0;i--){if(carry(serie[i])>carry(serie[i-1]))seq++;else break;}
+  const ritmo = dEsc<0
+    ? 'O escopo da sprint encolheu de <b>'+prev.issues+'</b> para <b>'+cur.issues+'</b> itens, e os itens fechados foram de '+prev.done+' para <b>'+cur.done+'</b>. '
+      +'<b>Contagem de itens não mede produção</b>: uma sprint de poucas entregas grandes e uma de muitas tarefas curtas rendem números opostos para o mesmo esforço. '
+      +(RESUMO&&RESUMO.contexto?RESUMO.contexto:'')
+    : pEnt>=pEsc
+    ? 'As entregas cresceram <b>'+pEnt+'%</b> ('+prev.done+' → '+cur.done+') contra <b>'+pEsc+'%</b> de crescimento do escopo ('+prev.issues+' → '+cur.issues+'): o time acompanhou o aumento e ganhou '+Math.abs(dTx)+' pontos percentuais de taxa.'
+    : 'O escopo cresceu <b>'+pEsc+'%</b> ('+prev.issues+' → '+cur.issues+') contra <b>'+pEnt+'%</b> de crescimento das entregas ('+prev.done+' → '+cur.done+'), e a taxa '+(dTx>=0?'subiu':'caiu')+' '+Math.abs(dTx)+' pontos percentuais.';
+  const fila = dEsc>dEnt
+    ? 'Só que em números absolutos o escopo entrou em <b>'+(dEsc/Math.max(1,dEnt)).toFixed(1).replace('.',',')+'x</b> o ritmo das entregas (+'+dEsc+' contra +'+dEnt+'), então o carry-over foi de '+carry(prev)+' para <b>'+carry(cur)+'</b> — '+cPct+'% de tudo que estava na '+cur.id+'.'
+    : 'O carry-over ficou em <b>'+carry(cur)+'</b> ('+cPct+'% do escopo da '+cur.id+'), contra '+carry(prev)+' na '+prev.id+'.';
+  const hist = seq>=2 ? ' Ele sobe há '+seq+' sprints seguidas ('+serie.map(carry).join(' → ')+').' : '';
+  const acao = dEsc>dEnt
+    ? '→ Enquanto o escopo entrar mais rápido do que a capacidade de fechar, o acumulado cresce — a alavanca da '+SPRINT_NOVA.id+' é limitar a entrada, não cobrar mais rendimento.'
+    : '→ A fila parou de crescer. O indicador a acompanhar entre sprints é o carry-over, não a contagem de itens fechados.';
+  return obsBox('Leitura',[ritmo,fila+hist],acao);
+}
+
+function leituraFrentes(cur,prev,pa,pb){
+  const comuns=Object.keys(pb).filter(f=>pa[f]), novas=Object.keys(pb).filter(f=>!pa[f]), saiu=Object.keys(pa).filter(f=>!pb[f]);
+  const soma=(o,ks)=>ks.reduce((t,k)=>t+o[k][0],0);
+  const baseA=soma(pa,comuns), baseB=soma(pb,comuns), gNovas=soma(pb,novas), pSaiu=soma(pa,saiu);
+  const fechadas=novas.filter(f=>pb[f][1]>0&&pb[f][0]===pb[f][1]);
+  const abertas=Object.entries(pb).map(([f,v])=>[f,v[1]-v[0]]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+  const tot=abertas.reduce((t,x)=>t+x[1],0), top=abertas.slice(0,3);
+  const topSum=top.reduce((t,x)=>t+x[1],0);
+  // frentes novas podem entrar sem entregar nada: nesse caso a frase precisa
+  // dizer isso, e nao imprimir '+0 vieram de ()' com a lista vazia.
+  const novasEnt=novas.filter(f=>pb[f][0]>0);
+  const clNovas = gNovas
+    ? ', <b>+'+gNovas+'</b> vieram de frentes que só existem na '+cur.id+' ('+lista(novasEnt)+')'
+    : (novas.length ? ', nenhuma veio das '+novas.length+' frentes que estrearam na '+cur.id+' ('+lista(novas)+'), ainda sem entrega' : '');
+  const clSaiu = pSaiu ? (clNovas?' e':',')+' <b>−'+pSaiu+'</b> saíram junto com frentes encerradas ('+lista(saiu)+')' : '';
+  const decomp='Das <b>'+(cur.done-prev.done>0?'+':'')+(cur.done-prev.done)+'</b> entregas em relação à '+prev.id
+    +clNovas+clSaiu
+    +'. As '+comuns.length+' frentes presentes nas duas sprints somaram '+baseB+' contra '+baseA+' — avanço real de <b>'+(baseB-baseA>0?'+':'')+(baseB-baseA)+'</b>.';
+  const parado='O que ficou parado está concentrado: '+top.map(x=>'<b>'+x[0]+'</b> ('+x[1]+')').join(', ')
+    +' respondem por '+Math.round(topSum/tot*100)+'% das '+tot+' issues em aberto.';
+  const acao=fechadas.length
+    ? '→ O salto veio de frentes que abriram e fecharam dentro da sprint ('+lista(fechadas.map(f=>f+' '+pb[f][0]+'/'+pb[f][1]))+'). As frentes de esteira longa quase não se moveram, e são elas que vão definir a '+SPRINT_NOVA.id+' — vale tratá-las com meta própria em vez de diluí-las no total.'
+    : '→ O avanço se distribuiu entre as frentes que já vinham correndo. Vale checar se as maiores têm capacidade dedicada na '+SPRINT_NOVA.id+'.';
+  return obsBox('Leitura',[decomp,parado],acao);
+}
+
+function leituraCargaProxima(sel,cur,serie){
+  const porProj={};sel.forEach(i=>porProj[i.project]=(porProj[i.project]||0)+1);
+  const ord=Object.entries(porProj).sort((a,b)=>b[1]-a[1]);
+  const top=ord.slice(0,2), topSum=top.reduce((t,x)=>t+x[1],0);
+  const hist=serie.map(s=>s.done), media=Math.round(hist.reduce((a,b)=>a+b,0)/hist.length);
+  const herd=sel.filter(i=>i.carry).length, novas=sel.length-herd;
+  const carga='A '+SPRINT_NOVA.id+' abre com <b>'+sel.length+' issues</b> — '+herd+' herdadas da '+cur.id+' e <b>'+novas
+    +' de escopo novo</b>. Nas últimas '+hist.length+' sprints o time fechou '+lista(hist.map(String))+' — média de <b>'+media
+    +'</b>. O planejado já está '+(sel.length>media?'<b>'+(sel.length/media).toFixed(1).replace('.',',')+'x</b> acima':'abaixo')+' do que o time costuma fechar numa sprint.';
+  const conc=top.length>1?'<b>'+top[0][0]+'</b> ('+top[0][1]+') e <b>'+top[1][0]+'</b> ('+top[1][1]+') concentram '+topSum+' das '+sel.length+' ('+Math.round(topSum/sel.length*100)+'%).':'';
+  const acao=sel.length>media
+    ? '→ O escopo planejado para a '+SPRINT_NOVA.id+' está bem acima da capacidade histórica do time. Sem priorização explícita do que é compromisso da sprint e do que é backlog visível, o excedente vira carry-over na virada seguinte.'
+    : '→ Há folga sobre a média histórica; dá para absorver escopo novo sem inflar a fila.';
+  return obsBox('Leitura',[carga,conc].filter(Boolean),acao);
+}
+
+function buildEvolucao(){
+  const host=document.getElementById('evo-tiles');
+  if(!host||host.children.length)return;
+  const cur=SPRINTS[SPRINTS.length-1], prev=SPRINTS[SPRINTS.length-2];
+
+  // deixa explicito quais sprints entram na comparacao, em vez de so 'a anterior'
+  const cmp=document.getElementById('evo-comparacao');
+  if(cmp) cmp.innerHTML='<div style="background:var(--bg2);border:1px solid var(--bord);border-left:3px solid var(--cyan);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">'
+    +'<span style="font-size:13.2px;font-weight:700;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;">Comparando</span>'
+    +'<span style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--text);">'+prev.id+'</span>'
+    +'<span style="font-size:13.2px;color:var(--muted);">'+prev.periodo+'</span>'
+    +'<span style="color:var(--cyan);font-size:18px;font-weight:700;">→</span>'
+    +'<span style="font-family:var(--mono);font-size:18px;font-weight:700;color:var(--text);">'+cur.id+'</span>'
+    +'<span style="font-size:13.2px;color:var(--muted);">'+cur.periodo+'</span>'
+    +'<span style="margin-left:auto;font-size:13.2px;color:var(--muted);">série completa: '+SPRINTS.map(sp=>sp.id).join(' · ')+'</span>'
+    +'</div>';
+
+  // --- stat tiles: valor da sprint fechada + delta vs anterior + sparkline ---
+  EVO_METRICS.forEach(m=>{
+    const vals=SPRINTS.map(m.get);
+    const v=m.get(cur), p=m.get(prev), d=v-p;
+    const bom = m.dir==='neutro' ? null : (m.dir==='bom' ? d>0 : d<0);
+    const cor = d===0||bom===null ? 'var(--muted)' : (bom?'#2EA043':'#F85149');
+    const seta = d===0 ? '=' : (d>0?'▲':'▼');
+    const tile=document.createElement('div');tile.className='evo-tile';
+    tile.innerHTML='<div class="evo-label">'+m.label+'</div>'
+      +'<div class="evo-value">'+v+(m.suf||'')+'</div>'
+      +'<div class="evo-delta" style="color:'+cor+'">'+seta+' '+(d>0?'+':'')+d+(m.dsuf||'')
+      +' <span class="evo-vs">vs '+prev.id+' ('+p+(m.suf||'')+')</span></div>'
+      +sparkline(vals,SPRINTS.map(sp=>sp.id+': '+m.get(sp)+(m.suf||'')),SPRINTS.map(sp=>sp.id));
+    host.appendChild(tile);
+  });
+  document.getElementById('evo-obs-kpi').innerHTML=leituraIndicadores(cur,prev,SPRINTS);
+
+  // --- barra divergente: evolucao de entregas por frente ---
+  // A barra mede entregas concluidas (numero absoluto). Delta de TAXA por frente
+  // nao serve de indicador aqui: metade das frentes tem 1 ou 2 issues na sprint,
+  // onde uma issue vira 50 ou 100 pontos percentuais de variacao.
+  const db=document.getElementById('evo-dumbbell');
+  const pa=prev.porProjeto||{}, pb=cur.porProjeto||{};
+  const taxa=v=>v?Math.round(v[0]/v[1]*100)+'%':'—';
+  const frentes=[...new Set([...Object.keys(pa),...Object.keys(pb)])].map(f=>{
+    const a=pa[f],b=pb[f];
+    return {f,a,b,d:(b?b[0]:0)-(a?a[0]:0),tag:!a?'nova':(!b?'encerrada':'')};
+  }).filter(r=>r.tag!=='encerrada' && r.d!==0).sort((x,y)=>y.d-x.d||x.f.localeCompare(y.f));
+  const maxAbs=Math.max(1,...frentes.map(r=>Math.abs(r.d)));
+  db.innerHTML='<div class="evo-card-title">Entregas por frente · '+prev.id+' → '+cur.id+'</div>'
+    +'<div class="evo-card-sub">Variação no número de issues concluídas por frente. Escolhi entregas em vez de taxa porque metade das frentes tem 1 ou 2 issues na sprint, e ali uma única issue já vira 50 ou 100 pontos de variação. A taxa aparece ao lado de cada barra: uma frente pode entregar mais e mesmo assim ver a taxa cair, quando o escopo cresce mais rápido que a entrega.</div>'
+    +'<div class="evo-legend"><span><i style="background:'+EVO_ACCENT+'"></i>mais itens fechados que na '+prev.id+'</span>'
+    +'<span><i style="background:#8957E5"></i>menos itens fechados</span>'
+    +'<span style="color:var(--muted)">variação de contagem, não de esforço</span></div>'
+    +frentes.map(r=>{
+      const cor=r.d>0?EVO_ACCENT:r.d<0?'#8957E5':'#484F58';
+      const w=Math.abs(r.d)/maxAbs*50;
+      const barra=r.d===0
+        ? '<div class="dv-bar" style="left:calc(50% - 1.5px);width:3px;background:#484F58;"></div>'
+        : (r.d>0?'<div class="dv-bar" style="left:50%;width:'+w+'%;background:'+cor+';opacity:.8"></div>'
+                :'<div class="dv-bar" style="right:50%;width:'+w+'%;background:'+cor+';opacity:.8"></div>');
+      const raz=v=>v?v[0]+'/'+v[1]:'—';
+      const nEnt=raz(r.a)+' → '+raz(r.b);
+      const nTaxa=taxa(r.a)+'→'+taxa(r.b);
+      return '<div class="dv-row">'
+        +'<div class="dv-name" style="color:'+((PROJ_META[r.f]||{}).color||'#8B949E')+'">'+r.f+'</div>'
+        +'<div class="dv-track" title="'+r.f+': '+nEnt+' concluídas/total · taxa '+nTaxa+'"><div class="dv-zero"></div>'+barra+'</div>'
+        +'<div class="dv-delta" style="color:'+(r.d===0?'var(--muted)':cor)+'">'+(r.d>0?'+':'')+r.d+'</div>'
+        +'<div class="dv-detail">'+nEnt+' · '+nTaxa+(r.tag?'<span class="dv-tag">'+r.tag+'</span>':'')+'</div>'
+        +'</div>';
+    }).join('')
+    +'<div class="dv-scale"><span>−'+maxAbs+' entregas</span><span>0</span><span>+'+maxAbs+'</span></div>'
+    +'<div class="evo-obs">'+leituraFrentes(cur,prev,pa,pb)+'</div>';
+
+  // --- carga que entra na sprint nova ---
+  const box=document.getElementById('evo-s18');
+  // A carga da sprint nova vem do proprio objeto Sprint do Jira (S22_ISSUES),
+  // nao so do carry-over da sprint fechada: boa parte da S22 e escopo novo
+  // (Lift, Fenasync, QSentinel) que nunca passou pela S21.
+  const sel=S22_ISSUES.filter(i=>!isDone(i.status));
+  const pend=sel.filter(i=>!isProg(i.status)).length, prog=sel.filter(i=>isProg(i.status)).length;
+  const herd=sel.filter(i=>i.carry).length, novas=sel.length-herd;
+  const porProj={};sel.forEach(i=>porProj[i.project]=(porProj[i.project]||0)+1);
+  const ord=Object.entries(porProj).sort((a,b)=>b[1]-a[1]);
+  const maxN=ord.length?ord[0][1]:1;
+  box.innerHTML='<div class="evo-card-title">Entrando na '+SPRINT_NOVA.id+'</div>'
+    +'<div class="evo-card-sub">'+SPRINT_NOVA.periodo+'. Escopo aberto da '+SPRINT_NOVA.id+' lido do objeto Sprint do Jira: o que atravessou da '+cur.id+' mais o escopo novo que entrou no planejamento.</div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">'
+    +'<span class="s18-chip"><b>'+sel.length+'</b> issues abertas</span>'
+    +'<span class="s18-chip"><b>'+herd+'</b> herdadas da '+cur.id+'</span>'
+    +'<span class="s18-chip"><b>'+novas+'</b> escopo novo</span>'
+    +'<span class="s18-chip"><b>'+prog+'</b> em andamento</span>'
+    +'<span class="s18-chip"><b>'+pend+'</b> pendentes</span>'
+    +'<span class="s18-chip"><b>'+ord.length+'</b> frentes</span></div>'
+    +ord.map(([p,n])=>{
+      const cor=PROJ_META[p]?.color||'#8B949E';
+      return '<div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;">'
+        +'<div style="width:75px;font-size:13.2px;font-weight:600;color:'+cor+';text-align:right;flex-shrink:0;">'+p+'</div>'
+        +'<div style="flex:1;background:var(--bg3);border-radius:3px;height:16px;overflow:hidden;">'
+        +'<div style="height:100%;width:'+Math.round(n/maxN*100)+'%;background:'+EVO_ACCENT+';opacity:.55;border-radius:3px;"></div></div>'
+        +'<div style="font-size:13.2px;color:var(--muted);width:24px;text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums;">'+n+'</div></div>';
+    }).join('')
+    +'<div class="evo-obs">'+leituraCargaProxima(sel,cur,SPRINTS)+'</div>';
+}
+
+function fold(titulo,sub,conteudo,aberto){
+  return '<details class="rs-fold"'+(aberto?' open':'')+'><summary>'
+    +'<span class="rs-fold-t">'+titulo+'</span>'
+    +'<span class="rs-fold-s">'+sub+'</span>'
+    +'<span style="color:var(--muted);font-size:13.2px;">▾</span></summary>'
+    +'<div class="rs-fold-c">'+conteudo+'</div></details>';
+}
+function buildResumo(){
+  const host=document.getElementById('resumo-view');if(!host)return;
+  const done=ISSUES.filter(i=>isDone(i.status)).length;
+  const r=slaIndice(SDESK_ISSUES,'sla'), p=slaIndice(SDESK_ISSUES,'sla1a');
+  const carry=ISSUES.length-done;
+  const kpis=[
+    {v:done+' de '+ISSUES.length,l:'Itens da sprint concluídos',c:'ok',
+     h:'ver a lista',go:()=>openPanelSprint('done')},
+    {v:carry,l:'Atravessam para a '+SPRINT_NOVA.id,c:'warn',
+     h:'ver o que ficou',go:()=>openPanelSprint('open')},
+    {v:SDESK_ISSUES.length,l:'Chamados de suporte',c:'',
+     h:'abrir o Service Desk',go:()=>showTab('sdesk')},
+    {v:RESUMO.radar.length,l:'Frentes no seu radar',c:'warn',
+     h:'ir para os pontos de atenção',go:()=>{const e=document.getElementById('rs-radar');if(e)e.scrollIntoView({behavior:'smooth',block:'center'});}},
+  ];
+  const ks=document.getElementById('resumo-kpis');
+  if(ks){
+    ks.innerHTML=kpis.map((k,i)=>'<div class="kpi kclick '+k.c+'" data-i="'+i+'" title="'+k.h+'">'
+      +'<div class="kpi-val">'+k.v+'</div><div class="kpi-label">'+k.l+'</div>'
+      +'<div class="kpi-hint">'+k.h+' →</div></div>').join('');
+    ks.querySelectorAll('.kclick').forEach(el=>el.onclick=()=>kpis[el.dataset.i].go());
+  }
+
+  host.innerHTML=
+    BOAS_VINDAS
+    +'<div class="rs-lead"><p>'+RESUMO.frase+'</p><div class="rs-sub">'
+      +'<div><b style="color:#2EA043">O que mais avançou</b>'+RESUMO.avancou+'</div>'
+      +'<div><b style="color:var(--yellow)">Ponto de atenção</b>'+RESUMO.atencao+'</div>'
+    +'</div></div>'
+
+    +'<div class="rs-sec" id="rs-radar"><div class="rs-h">Precisa do seu radar</div>'
+      +RESUMO.radar.map(x=>'<div class="rs-risk"><h5>'+x.t+'</h5><div class="rs-row">'
+        +'<div><b>Impacto</b>'+x.i+'</div><div><b>Decisão / ação</b>'+x.a+'</div></div></div>').join('')
+    +'</div>'
+
+    +fold('O que andou nesta sprint',RESUMO.destaques.length+' frentes em destaque',
+      '<div class="rs-grid">'+RESUMO.destaques.map(x=>'<div class="rs-card"><h5>'+x.t+'</h5><p>'+x.d+'</p></div>').join('')+'</div>',true)
+
+    +fold('Saúde da sprint','Como o volume desta sprint se compara com a anterior',
+      '<div class="rs-card"><p>'+RESUMO.contexto+'</p></div>')
+
+    +fold('Panorama das demais frentes',RESUMO.panorama.length+' frentes, uma linha cada',
+      '<div class="rs-next"><ul style="margin:0;padding-left:18px;">'
+      +RESUMO.panorama.map(x=>'<li style="margin-bottom:6px;">'+x+'</li>').join('')+'</ul></div>')
+
+    +fold('O que entra na '+SPRINT_NOVA.id,SPRINT_NOVA.periodo+' · '+RESUMO.proxima.length+' compromissos',
+      '<div class="rs-next"><ul style="margin:0;padding-left:18px;">'
+      +RESUMO.proxima.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>')
+
+    +fold('Service Desk',SDESK_ISSUES.length+' chamados resolvidos · '+(r?r.np:0)+' dentro do prazo de resolução',
+      '<div class="rs-card"><p>'+RESUMO.sdesk
+      +' A primeira resposta saiu no prazo em <b style="color:var(--text)">'+(p?p.np:0)+' dos '+SDESK_ISSUES.length+'</b> chamados resolvidos e a resolução em <b style="color:var(--text)">'+(r?r.np:0)+'</b>.</p></div>')
+
+    +'<div class="rs-foot">Os blocos acima abrem com um clique. As abas ao lado trazem o detalhe: entregas por frente, evolução entre sprints, '
+      +'distribuição por função, cronograma e os chamados um a um. Entregas contadas no mesmo critério do relatório executivo; '
+      +'o quadro “De onde vem cada número”, na aba Projetos, mostra o JQL de cada contagem.</div>';
+}
+
+// Render do quadro de bases. Tudo sai de BASES — numero digitado no HTML foi o
+// que produziu a divergencia que este quadro existe para fechar.
+function buildBases(){
+  const box=document.getElementById('bases-box');if(!box)return;
+  const of=BASES.find(b=>b.id===BASE_OFICIAL);
+  box.innerHTML='<details style="background:var(--bg2);border:1px solid var(--bord);border-left:3px solid var(--cyan);border-radius:8px;padding:12px 18px;">'
+    +'<summary style="cursor:pointer;list-style:none;font-size:14.4px;color:#C0C8D4;line-height:1.6;">'
+    +'<span style="font-weight:600;color:var(--cyan);text-transform:uppercase;letter-spacing:.8px;font-size:13.2px;">De onde vem cada número</span><br>'
+    +'As entregas deste painel são contadas na <b style="color:var(--cyan)">base '+of.id+'</b> — <b>'+of.nome.toLowerCase()+'</b>. '
+    +'<span style="color:var(--muted);">O relatório executivo usa o mesmo critério. Abrir para ver as contagens e o JQL que reproduz cada uma no Jira. ▾</span></summary>'
+    +'<div style="font-size:14.4px;color:#C0C8D4;line-height:1.6;margin-top:12px;">'
+    +'"Entregas" tem mais de uma definição legítima, e é daí que vêm números diferentes para a mesma sprint. '
+    +'Cada linha abaixo é uma definição fechada, com o JQL que a reproduz no Jira — dá para colar na busca e conferir item a item.</div>'
+    +'<div style="overflow-x:auto;margin-top:14px;"><table style="width:100%;border-collapse:collapse;font-size:13.2px;min-width:720px;">'
+    +'<thead><tr style="color:var(--muted);text-align:left;">'
+    +'<th style="padding:7px 10px;font-weight:600;border-bottom:1px solid var(--bord);">Base</th>'
+    +'<th style="padding:7px 10px;font-weight:600;border-bottom:1px solid var(--bord);">O que conta</th>'
+    +'<th style="padding:7px 10px;font-weight:600;border-bottom:1px solid var(--bord);text-align:right;white-space:nowrap;">S23</th>'
+    +'<th style="padding:7px 10px;font-weight:600;border-bottom:1px solid var(--bord);text-align:right;white-space:nowrap;">S24</th></tr></thead><tbody>'
+    +BASES.map(b=>{
+      const ofc=b.id===BASE_OFICIAL;
+      const bg=ofc?'background:rgba(2,255,255,.06);':'';
+      return '<tr style="'+bg+'vertical-align:top;">'
+        +'<td style="padding:9px 10px;border-bottom:1px solid var(--bord);white-space:nowrap;">'
+          +'<b style="font-family:var(--mono);color:'+(ofc?'var(--cyan)':'var(--text)')+'">'+b.id+'</b> '
+          +'<span style="color:'+(ofc?'var(--text)':'#C0C8D4')+';font-weight:'+(ofc?'700':'400')+'">'+b.nome+'</span>'
+          +(ofc?'<div style="font-size:12px;color:var(--cyan);margin-top:2px;">base deste painel</div>':'')
+          +'</td>'
+        +'<td style="padding:9px 10px;border-bottom:1px solid var(--bord);color:#AEB8CC;line-height:1.5;">'+b.oque
+          +'<div style="font-family:var(--mono);font-size:12px;color:var(--muted);background:var(--bg3);border-radius:4px;padding:4px 7px;margin-top:5px;word-break:break-word;">'+b.jql.replace(/</g,'&lt;')+'</div></td>'
+        +'<td style="padding:9px 10px;border-bottom:1px solid var(--bord);text-align:right;font-family:var(--mono);color:var(--muted);white-space:nowrap;">'+b.s20+'</td>'
+        +'<td style="padding:9px 10px;border-bottom:1px solid var(--bord);text-align:right;font-family:var(--mono);font-weight:700;color:'+(ofc?'var(--cyan)':'#C0C8D4')+';white-space:nowrap;">'+b.s21+'</td></tr>';
+    }).join('')
+    +'<tr style="vertical-align:top;background:rgba(2,255,255,.06);"><td style="padding:9px 10px;white-space:nowrap;color:var(--text);font-weight:700;">Relatório executivo</td>'
+    +'<td style="padding:9px 10px;color:#AEB8CC;line-height:1.5;">Usa o critério <b style="color:var(--cyan)">'+BASE_OFICIAL+'</b> deste painel, com a S23 recontada no mesmo critério para a comparação não misturar réguas.</td>'
+    +'<td style="padding:9px 10px;text-align:right;font-family:var(--mono);color:var(--muted);">'+BASE_RELATORIO.s20+'</td>'
+    +'<td style="padding:9px 10px;text-align:right;font-family:var(--mono);font-weight:700;color:var(--cyan);">'+BASE_RELATORIO.s21+'</td></tr>'
+    +'</tbody></table></div>'
+    +'<div style="font-size:13.2px;color:#C0C8D4;line-height:1.6;margin-top:12px;border-left:2px solid var(--cyan);padding-left:10px;">'
+    +'→ Das 77 entregas, 47 são itens do checklist de publicação dos sites Nexus, Leap e Sandbox (frente CVM). '
+    +'Fora do painel também fica o checklist da versão ampliada da página dos 60 anos: 64 itens criados e ainda não iniciados.</div>'
+    +'<div style="font-size:12px;color:var(--muted);margin-top:8px;font-style:italic;">Apurado em 07/12/2026. Reler o Jira depois muda os números, porque card segue fechando.</div>'
+    +'</details>';
+}
+
+// ===== KPIs derivados dos dados (nada de número fixo no HTML) =====
+// Veredito de SLA de cada chamado vem do JSM (customfield_10577 = 1a resposta,
+// customfield_10610 = resolucao, ambos na regua global) e esta gravado em
+// SDESK_ISSUES. Nenhum indice de SLA e mais digitado a mao no HTML.
+function slaIndice(lista,campo){
+  const np=lista.filter(i=>i[campo]==='no prazo').length;
+  const es=lista.filter(i=>i[campo]==='estouro').length;
+  return np+es?{np,es,pct:Math.round(np/(np+es)*100)}:null;
+}
+function slaCor(pct){return pct>=85?'#2EA043':pct>=60?'#D29922':'#F85149';}
+(function(){
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  const done=ISSUES.filter(i=>isDone(i.status)).length;
+  set('hdr-badge',ISSUES.length+' itens · '+new Set(ISSUES.map(i=>i.project)).size+' frentes');
+  set('kpi-time-done',done);
+  set('kpi-time-membros',MEMBERS.filter(m=>ISSUES.some(i=>i.assignee===m.id)).length);
+  set('kpi-gantt-done',done);
+  // os KPIs do SDesk agora sao montados em buildSdeskTopo(), com o contexto
+  // de cada numero embaixo — nao ha mais id fixo para preencher aqui.
+})();
+
+// GANTT
+// parse 'YYYY-MM-DD' no fuso local (evita o deslocamento de 1 dia do parse UTC)
+function pd(s){const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d);}
+const SPRINT_START=pd('2026-11-23'),SPRINT_END=pd('2026-12-07');   // S21 (sprint fechada)
+const S18_START=pd('2026-11-09'),S18_END=pd('2026-11-23');         // S20 (sprint anterior)
+const TODAY=pd('2026-12-07'),DAY_W=22;                             // data de fechamento/apuracao
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function diffDays(a,b){return Math.round((b-a)/86400000);}
+function pad2(n){return String(n).padStart(2,'0');}
+function dateStr(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+// a janela precisa cobrir a S20, a S21 inteira e o vencimento mais distante do
+// board — senao as barras de novembro vazam para fora do container.
+const VIEW_START=addDays(S18_START,-2);
+// a janela cobre a sprint anterior, a que fechou e a que entra. Cards com
+// vencimento muito a frente ficam com a barra parada na borda, em vez de
+// esticarem o Gantt por meses.
+const VIEW_END=addDays(pd('2026-12-21'),3);
+// mesma condicao da barra em gradiente do Gantt: aberta no fechamento e com
+// entrega prevista depois de 26/10.
+function entregaAlemDoFim(i){
+  return !isDone(i.status)&&pd(i.due)>SPRINT_END;
+}
+const TOTAL_DAYS=diffDays(VIEW_START,VIEW_END)+1;
+let activeFilter='radar';
+const expandState={};
+
+function setF(f,btn){activeFilter=f;document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilter();}
+function applyFilter(){
+  document.querySelectorAll('[data-grp]').forEach(grp=>{
+    const proj=grp.dataset.grp;
+    const tasks=document.querySelectorAll(`[data-task-proj="${proj}"] .task-row`);
+    let any=false;
+    tasks.forEach(tr=>{
+      const s=tr.dataset.status;
+      let show=true;
+      if(activeFilter==='done')show=isDone(s);
+      else if(activeFilter==='carry')show=!isDone(s);
+      else if(activeFilter==='radar')show=tr.dataset.radar==='1';
+      tr.style.display=show?'':'none';
+      if(show)any=true;
+    });
+    grp.style.display=(activeFilter==='all'||any)?'':'none';
+    const n=document.getElementById('cnt-'+proj);
+    if(n)n.textContent=[...tasks].filter(t=>t.style.display!=='none').length;
+    const tw=document.querySelector(`[data-task-proj="${proj}"]`);
+    if(tw){
+      tw.style.display=grp.style.display;
+      const open=activeFilter==='all'?!!expandState[proj]:any;
+      tw.classList.toggle('open',open);
+      const icon=document.getElementById('exp-'+proj);
+      if(icon)icon.textContent=open?'▼':'▶';
+    }
+  });
+}
+function expandAll(){document.querySelectorAll('.task-rows').forEach(t=>t.classList.add('open'));}
+function collapseAll(){document.querySelectorAll('.task-rows').forEach(t=>t.classList.remove('open'));}
+function scrollToToday(){const w=document.getElementById('gantt-wrap');if(w)w.scrollLeft=(diffDays(VIEW_START,TODAY)*DAY_W)-220;}
+
+function buildGantt(){
+  const container=document.getElementById('gantt-container');if(!container)return;
+  const av=document.getElementById('gantt-aviso');
+  if(av){
+    const noRadar=ISSUES.filter(i=>isDone(i.status)||(isProg(i.status)&&!i.semPrev)).length;
+    const parados=ISSUES.filter(i=>!isDone(i.status)&&!isProg(i.status)).length;
+    const semData=ISSUES.filter(i=>i.semPrev).length;
+    av.innerHTML='Mostrando <b style="color:var(--text)">'+noRadar+' dos '+ISSUES.length
+      +' itens</b> do board: o que fechou na S24 e o que está em andamento com data de entrega. '
+      +'Ficam fora '+parados+' itens nunca iniciados e '+semData+' sem data de entrega no Jira. '
+      +'Use <b style="color:var(--text)">Tudo</b> para incluí-los.';
+  }
+  const days=[];
+  for(let i=0;i<TOTAL_DAYS;i++){
+    const d=addDays(VIEW_START,i);const dow=d.getDay();
+    days.push({date:d,ds:dateStr(d),wknd:dow===0||dow===6,sprint:d>=SPRINT_START&&d<=SPRINT_END,s18:d>=S18_START&&d<=S18_END,today:dateStr(d)===dateStr(TODAY),n:d.getDate(),m:d.getMonth()});
+  }
+  // month header
+  const mRow=document.createElement('div');mRow.className='m-hdr';
+  const mlc=document.createElement('div');mlc.className='m-lbl-col';mRow.appendChild(mlc);
+  const months={};days.forEach(d=>{const k=d.date.getFullYear()+'-'+d.m;if(!months[k])months[k]={count:0,name:d.date.toLocaleString('pt-BR',{month:'short'}).toUpperCase()};months[k].count++;});
+  Object.values(months).forEach(m=>{const el=document.createElement('div');el.className='m-cell';el.style.width=(m.count*DAY_W)+'px';el.textContent=m.name;mRow.appendChild(el);});
+  container.appendChild(mRow);
+  // day header
+  const dHdr=document.createElement('div');dHdr.className='g-hdr';
+  const dlc=document.createElement('div');dlc.className='g-lbl-col';dlc.textContent='Projeto / Issue';dHdr.appendChild(dlc);
+  const dDiv=document.createElement('div');dDiv.className='g-days';
+  days.forEach(d=>{const el=document.createElement('div');el.className='d-cell'+(d.wknd?' wknd':'')+(d.s18?' s18-d':'')+(d.today?' today-d':'');el.textContent=d.n;dDiv.appendChild(el);});
+  dHdr.appendChild(dDiv);container.appendChild(dHdr);
+
+  const groups={};
+  PROJ_ORDER.forEach(p=>{const items=ISSUES.filter(i=>i.project===p);if(items.length)groups[p]=items;});
+
+  Object.entries(groups).forEach(([proj,items])=>{
+    const meta=PROJ_META[proj]||{name:proj,color:'#8B949E'};
+    const st=projStats[proj]||{done:0,prog:0,pend:0,total:0};
+    expandState[proj]=false;
+    const grpRow=document.createElement('div');grpRow.className='grp-row';grpRow.dataset.grp=proj;
+    const grpLbl=document.createElement('div');grpLbl.className='grp-lbl';
+    grpLbl.innerHTML=`<span class="expand-icon" id="exp-${proj}">▶</span>
+      <span class="grp-name" style="color:${meta.color}">${proj}</span>
+      <span style="font-size:12px;color:#8B949E;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;">${meta.name||''}</span>
+      <span title="itens visíveis no filtro atual" style="font-size:11.5px;color:var(--muted);margin-left:auto;padding-right:6px;white-space:nowrap;">(<b id="cnt-${proj}" style="color:#C0C8D4">—</b>)</span>
+      <div class="grp-badges">
+        <span class="gbadge" style="background:#2EA04330;color:#2EA043">${st.done}✓</span>
+        ${st.prog?`<span class="gbadge" style="background:#0225EB30;color:#6699FF">${st.prog}↻</span>`:''}
+        ${st.pend?`<span class="gbadge" style="background:#48485830;color:#8B949E">${st.pend}⏸</span>`:''}
+      </div>`;
+    const grpTl=document.createElement('div');grpTl.className='grp-tl';grpTl.style.width=(TOTAL_DAYS*DAY_W)+'px';
+    const faixa=document.createElement('div');
+    faixa.style.cssText='position:absolute;top:0;bottom:0;background:rgba(2,37,235,.07);left:'
+      +(diffDays(VIEW_START,SPRINT_START)*DAY_W)+'px;width:'
+      +((diffDays(SPRINT_START,SPRINT_END)+1)*DAY_W)+'px;';
+    grpTl.appendChild(faixa);
+    const hoje=document.createElement('div');
+    hoje.className='ref-line ref-today';
+    hoje.style.left=(diffDays(VIEW_START,TODAY)*DAY_W)+'px';
+    grpTl.appendChild(hoje);
+    grpRow.appendChild(grpLbl);grpRow.appendChild(grpTl);
+
+    const taskRows=document.createElement('div');taskRows.className='task-rows';taskRows.dataset.taskProj=proj;
+
+    items.forEach(issue=>{
+      const tr=document.createElement('div');tr.className='task-row';tr.dataset.status=issue.status;
+      tr.dataset.radar=(isDone(issue.status)||(isProg(issue.status)&&!issue.semPrev))?'1':'0';
+      const tl=document.createElement('div');tl.className='task-lbl';
+      tl.innerHTML=`<div class="task-dot" style="background:${dotColor(issue.status)}"></div>
+        <div class="task-key">${issue.key}</div>
+        <div class="task-sum" title="${issue.summary}">${issue.summary}</div>`;
+      const ttl=document.createElement('div');ttl.className='task-tl';ttl.style.width=(TOTAL_DAYS*DAY_W)+'px';
+      // bg
+      days.forEach((d,i)=>{if(d.sprint||d.today){const bg=document.createElement('div');bg.className='dbg'+(d.today?' today-col':' sprint');bg.style.left=(i*DAY_W)+'px';bg.style.width=DAY_W+'px';ttl.appendChild(bg);}});
+      // ref lines
+      const r1=document.createElement('div');r1.className='ref-line ref-today';r1.style.left=(diffDays(VIEW_START,TODAY)*DAY_W)+'px';ttl.appendChild(r1);
+      const r2=document.createElement('div');r2.className='ref-line ref-end';r2.style.left=(diffDays(VIEW_START,SPRINT_END)*DAY_W)+'px';ttl.appendChild(r2);
+      // bar
+      const start=pd(issue.created),end=pd(issue.due);
+      const bs=Math.max(0,diffDays(VIEW_START,start));
+      const be=Math.min(TOTAL_DAYS-1,diffDays(VIEW_START,end));
+      const bw=Math.max(2,(be-bs+1))*DAY_W;
+      const bar=document.createElement('div');bar.className='task-bar';
+      const carry=!isDone(issue.status)&&end>SPRINT_END;
+      if(issue.semPrev)bar.className+=' semprev';   // sem data de entrega no Jira
+      else if(carry)bar.className+=' carry';
+      else if(isDone(issue.status))bar.className+=' done';
+      else if(isProg(issue.status))bar.className+=' prog';
+      else bar.className+=' pend';
+      bar.style.left=(bs*DAY_W)+'px';bar.style.width=bw+'px';
+      bar.addEventListener('mouseenter',e=>showTT(e,issue));
+      bar.addEventListener('mousemove',e=>posTT(e));
+      bar.addEventListener('mouseleave',hideTT);
+      ttl.appendChild(bar);
+      tr.appendChild(tl);tr.appendChild(ttl);
+      taskRows.appendChild(tr);
+    });
+
+    grpRow.onclick=()=>{
+      expandState[proj]=!expandState[proj];
+      taskRows.classList.toggle('open',expandState[proj]);
+      const icon=document.getElementById('exp-'+proj);
+      if(icon)icon.textContent=expandState[proj]?'▼':'▶';
+    };
+    container.appendChild(grpRow);
+    container.appendChild(taskRows);
+  });
+}
+
+// DONUT — calculado dos dados reais
+(function(){
+  const c=document.getElementById('donut');if(!c)return;
+  const ctx=c.getContext('2d');
+  const total=ISSUES.length;
+  const nDone=ISSUES.filter(i=>isDone(i.status)).length;
+  const nProg=ISSUES.filter(i=>isProg(i.status)).length;
+  const nPend=total-nDone-nProg;
+  const pct=Math.round(nDone/total*100);
+  const slices=[nDone,nProg,nPend];
+  const colors=['#2EA043','#0225EB','#484F58'];
+  const labels=['Concluídos','Em andamento','Pendentes'];
+  let start=-Math.PI/2;
+  slices.forEach((v,i)=>{
+    if(!v)return;
+    const angle=(v/total)*2*Math.PI;
+    ctx.beginPath();ctx.moveTo(75,75);ctx.arc(75,75,65,start,start+angle);
+    ctx.fillStyle=colors[i];ctx.fill();start+=angle;
+  });
+  ctx.beginPath();ctx.arc(75,75,38,0,2*Math.PI);ctx.fillStyle='#161B22';ctx.fill();
+  ctx.fillStyle='#02FFFF';ctx.font='bold 13px "Exo 2"';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(pct+'%',75,72);
+  ctx.fillStyle='#8B949E';ctx.font='9px "Exo 2"';ctx.fillText(total+' issues',75,86);
+  // legenda
+  const leg=document.getElementById('donut-legend');
+  if(leg)[[nDone,'#2EA043',labels[0]],[nProg,'#0225EB',labels[1]],[nPend,'#484F58',labels[2]]].forEach(([n,col,lbl])=>{
+    if(!n)return;
+    const pctN=Math.round(n/total*100);
+    leg.innerHTML+=`<div style="display:flex;align-items:center;gap:8px;font-size:15.6px;">
+      <div style="width:12px;height:12px;border-radius:2px;background:${col};flex-shrink:0;"></div>
+      ${lbl}: <strong style="color:#E6EDF3;margin-left:4px;">${n}</strong>
+      <span style="color:var(--muted);">(${pctN}%)</span></div>`;
+  });
+})();
+
+// TAXA POR PROJETO
+(function(){
+  const tc=document.getElementById('taxa-chart');if(!tc)return;
+  // Frente que nao entregou nada no periodo nao entra: uma barra de 0% nao e
+  // uma entrega, e so ocupa espaco. Elas seguem nos cartoes e no Gantt.
+  PROJ_ORDER.filter(p=>projStats[p]&&projStats[p].done>0).forEach(proj=>{
+    const d=projStats[proj];
+    const pct=Math.round(d.done/d.total*100);
+    const color=PROJ_META[proj]?.color||'#484F58';
+    const barColor=pct>=60?'#2EA043':pct>=30?'#D29922':'#F85149';
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:7px;';
+    row.innerHTML=`<div style="width:75px;font-size:13.2px;font-weight:600;color:${color};text-align:right;flex-shrink:0;">${proj}</div>
+      <div style="flex:1;background:var(--bg3);border-radius:3px;height:18px;overflow:hidden;">
+        <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;display:flex;align-items:center;padding:0 6px;font-size:12px;font-weight:700;color:#fff;min-width:20px;">${pct}%</div>
+      </div>
+      <div style="font-size:13.2px;color:var(--muted);flex-shrink:0;width:36px;text-align:right;">${d.done}/${d.total}</div>`;
+    tc.appendChild(row);
+  });
+})();
+
+// preencher KPIs reais
+(function(){
+  const total=ISSUES.length;
+  const nDone=ISSUES.filter(i=>isDone(i.status)).length;
+  const nCarry=total-nDone;
+  const nProjs=new Set(ISSUES.map(i=>i.project)).size;
+  const pct=Math.round(nDone/total*100);
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  el('kpi-done',nDone);
+  el('kpi-taxa',pct+'%');
+  el('kpi-carry',nCarry);
+  el('kpi-projs',nProjs);
+  // mesmos cliques da aba Resumo, para o numero nao mudar de comportamento
+  [['kpi-done','done','ver a lista'],['kpi-carry','open','ver o que ficou']].forEach(([id,f,hint])=>{
+    const c=document.getElementById(id);if(!c||!c.closest('.kpi'))return;
+    const box=c.closest('.kpi');box.classList.add('kclick');box.title=hint;
+    box.insertAdjacentHTML('beforeend','<div class="kpi-hint">'+hint+' →</div>');
+    box.onclick=()=>openPanelSprint(f);
+  });
+  // colorir taxa
+  const kt=document.getElementById('kpi-taxa');
+  if(kt)kt.closest('.kpi').className='kpi '+(pct>=80?'ok':pct>=50?'warn':'danger');
+})();
+(function(){const e=document.getElementById('kpi-s20-count');if(e)e.textContent=ISSUES.filter(i=>!isDone(i.status)).length;})();
+(function(){
+  buildResumo();
+  buildBases();
+  const a=document.getElementById('desc-status');if(a)a.innerHTML=descricaoStatus();
+  const b=document.getElementById('desc-taxa');if(b)b.innerHTML=descricaoProjetos();
+})();
+buildProjects();
+buildSdesk();
+buildGantt();
+applyFilter();
+setTimeout(scrollToToday,100);
+</script>
+</body>
+</html>
